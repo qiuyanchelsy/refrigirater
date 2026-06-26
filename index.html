@@ -2,8 +2,8 @@
 <html lang="zh-TW" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>冰冰助手 - 智慧語音冰箱食材管理</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+    <title>冰冰助手 - 智慧語意樂齡冰箱食材管理</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -23,10 +23,10 @@
                         }
                     },
                     boxShadow: {
-                        'neon-blue': '0 0 15px rgba(14, 165, 233, 0.4)',
-                        'neon-red': '0 0 15px rgba(244, 63, 94, 0.6)',
-                        'neon-green': '0 0 15px rgba(16, 185, 129, 0.6)',
-                        'neon-yellow': '0 0 15px rgba(245, 158, 11, 0.6)'
+                        'neon-blue': '0 0 20px rgba(14, 165, 233, 0.5)',
+                        'neon-red': '0 0 20px rgba(244, 63, 94, 0.7)',
+                        'neon-green': '0 0 20px rgba(16, 185, 129, 0.7)',
+                        'neon-yellow': '0 0 20px rgba(245, 158, 11, 0.7)'
                     }
                 }
             }
@@ -35,11 +35,14 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
+        /* Globally scaling standard text sizes for seniors */
         body {
             font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
             background-color: #F0F9FF;
+            font-size: 16px; /* Default normal text size */
+            transition: font-size 0.2s ease-in-out, background-color 0.3s;
         }
         /* Custom animations */
         @keyframes breath {
@@ -51,7 +54,7 @@
         }
         @keyframes pulse-ring {
             0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(14, 165, 233, 0); }
+            70% { transform: scale(1); box-shadow: 0 0 0 16px rgba(14, 165, 233, 0); }
             100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
         }
         .animate-pulse-ring {
@@ -72,66 +75,199 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
+        /* =======================================================
+           👵 樂齡大字模式核心 CSS (全文字+40%, 按鈕 60-70px, 巨化麥克風)
+           ======================================================= */
+        body.senior-mode {
+            font-size: 22px !important; /* 全站基準文字放大約 40% */
+        }
+        
+        body.senior-mode p,
+        body.senior-mode span,
+        body.senior-mode div,
+        body.senior-mode label {
+            line-height: 1.6 !important; /* 加大行高避免文字擠壓 */
+        }
+
+        /* 放大所有特定字級比例 */
+        body.senior-mode .text-\[10px\],
+        body.senior-mode .text-\[9px\],
+        body.senior-mode .text-xs {
+            font-size: 16px !important;
+        }
+        body.senior-mode .text-sm {
+            font-size: 21px !important;
+        }
+        body.senior-mode .text-base {
+            font-size: 24px !important;
+        }
+        body.senior-mode .text-lg,
+        body.senior-mode h4 {
+            font-size: 28px !important;
+        }
+        body.senior-mode h1,
+        body.senior-mode h3 {
+            font-size: 32px !important;
+        }
+        body.senior-mode .text-2xl {
+            font-size: 38px !important;
+        }
+        body.senior-mode .text-3xl {
+            font-size: 46px !important;
+        }
+
+        /* 加大間距，防範誤觸 */
+        body.senior-mode .p-4 { padding: 1.75rem !important; }
+        body.senior-mode .p-5 { padding: 2rem !important; }
+        body.senior-mode .p-6 { padding: 2.25rem !important; }
+        body.senior-mode .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 2rem !important; }
+        body.senior-mode .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 2.25rem !important; }
+        body.senior-mode .gap-3 { gap: 1.5rem !important; }
+        body.senior-mode .gap-2.5 { gap: 1.25rem !important; }
+        body.senior-mode .mb-4 { margin-bottom: 2rem !important; }
+        body.senior-mode .mt-4 { margin-top: 2rem !important; }
+
+        /* 所有按鈕與輸入項高度提升到 60px ~ 70px */
+        body.senior-mode button,
+        body.senior-mode select,
+        body.senior-mode input {
+            min-height: 64px !important;
+            border-radius: 18px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-width: 2px !important; /* 增加邊框粗細以提升辨識度 */
+        }
+
+        /* 底部導覽列按鈕高度適應 */
+        body.senior-mode .absolute.bottom-0 button {
+            min-height: 70px !important;
+            padding: 0.5rem !important;
+        }
+
+        /* 特大號導覽文字 */
+        body.senior-mode .absolute.bottom-0 span {
+            font-size: 14px !important;
+            font-weight: 900 !important;
+        }
+
+        /* 1.5倍特大麥克風按鈕 (直徑 120px) */
+        body.senior-mode #micBtn {
+            width: 120px !important;
+            height: 120px !important;
+            font-size: 3.5rem !important;
+        }
+        body.senior-mode #micRing {
+            width: 120px !important;
+            height: 120px !important;
+        }
+        body.senior-mode .relative.-mt-9 {
+            margin-top: -4.5rem !important; /* 向上移動位移，避免壓扁排版 */
+        }
+        body.senior-mode #micSubtext {
+            font-size: 16px !important;
+            margin-top: 8px !important;
+            color: #0369a1 !important;
+            font-weight: 900 !important;
+        }
+
+        /* 系統圖示 (Icon) 全部放大 1.4 倍 */
+        body.senior-mode i,
+        body.senior-mode .fa-solid,
+        body.senior-mode .fa-regular {
+            transform: scale(1.4) !important;
+            display: inline-block;
+            margin-left: 4px;
+            margin-right: 4px;
+        }
+
+        /* 食材卡片放大、改為易讀單欄單列排版 */
+        body.senior-mode #foodGrid {
+            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+            gap: 1.5rem !important;
+        }
+        body.senior-mode #foodGrid > div {
+            padding: 1.5rem !important;
+            border-width: 3px !important; /* 醒目邊框 */
+        }
+        body.senior-mode #foodGrid h4 {
+            font-size: 26px !important;
+        }
+        body.senior-mode #foodGrid p {
+            font-size: 18px !important;
+        }
+
+        /* 避免底部大按鈕壓到食材內容，加大底層安全間距 */
+        body.senior-mode .pb-24 {
+            padding-bottom: 9rem !important;
+        }
     </style>
 </head>
 <body class="h-full flex flex-col max-w-md mx-auto relative shadow-2xl bg-slate-50 overflow-hidden">
 
     <!-- Top Glow Header -->
-    <div id="glowBorder" class="absolute top-0 left-0 w-full h-1.5 bg-sky-400 shadow-neon-blue transition-all duration-500 z-50"></div>
+    <div id="glowBorder" class="absolute top-0 left-0 w-full h-2 bg-sky-400 shadow-neon-blue transition-all duration-500 z-50"></div>
 
     <!-- MAIN APP WRAPPER -->
-    <div class="flex-1 flex flex-col h-full overflow-hidden pb-20">
+    <div class="flex-1 flex flex-col h-full overflow-hidden pb-24">
         
         <!-- HEADER / CHIBI MASCOT PANEL -->
-        <header class="bg-gradient-to-b from-sky-100 to-white pt-4 pb-3 px-4 border-b border-sky-100 flex items-center justify-between z-10">
+        <header class="bg-gradient-to-b from-sky-100 to-white pt-5 pb-4 px-4 border-b border-sky-100 flex items-center justify-between z-10 shadow-sm">
             <!-- Left Info -->
-            <div class="flex items-center gap-2">
-                <div class="w-10 h-10 rounded-full bg-sky-500 flex items-center justify-center text-white text-lg shadow-lg">
+            <div class="flex items-center gap-2.5">
+                <div class="w-12 h-12 rounded-full bg-sky-500 flex items-center justify-center text-white text-xl shadow-lg">
                     <i class="fa-solid fa-kitchen-set"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-sky-800 text-base leading-none">冰冰助手</h1>
-                    <span class="text-[10px] text-sky-500 font-semibold uppercase tracking-wider" id="syncStatus">本地離線模式</span>
+                    <h1 class="font-black text-sky-950 text-lg leading-tight">冰冰助手</h1>
+                    <span class="text-xs text-sky-500 font-extrabold uppercase tracking-wider" id="syncStatus">本地離線模式</span>
                 </div>
             </div>
 
             <!-- Chibi Face Mascot Container -->
             <div id="mascotContainer" class="flex flex-col items-center cursor-pointer" onclick="triggerMascotGreet()">
-                <div class="w-14 h-12 bg-white border-2 border-sky-400 rounded-2xl flex flex-col justify-center items-center shadow-md relative overflow-hidden transition-all duration-300">
+                <div class="w-16 h-14 bg-white border-2 border-sky-400 rounded-2xl flex flex-col justify-center items-center shadow-md relative overflow-hidden transition-all duration-300">
                     <!-- LED light indicator -->
-                    <div id="ledIndicator" class="absolute top-1 right-1.5 w-2 h-2 rounded-full bg-sky-400 animate-pulse"></div>
+                    <div id="ledIndicator" class="absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></div>
                     <!-- Chibi Eyes -->
-                    <div class="flex gap-2.5" id="chibiEyes">
-                        <div class="w-2.5 h-2.5 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
-                        <div class="w-2.5 h-2.5 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
+                    <div class="flex gap-3" id="chibiEyes">
+                        <div class="w-3 h-3 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
+                        <div class="w-3 h-3 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
                     </div>
                     <!-- Chibi Mouth -->
-                    <div class="w-3.5 h-1.5 border-b-2 border-sky-800 rounded-b-full mt-1 transition-all duration-300" id="chibiMouth"></div>
+                    <div class="w-4 h-2 border-b-2 border-sky-800 rounded-b-full mt-1.5 transition-all duration-300" id="chibiMouth"></div>
                 </div>
-                <span class="text-[9px] text-sky-600 mt-1" id="mascotStatusText">睡夢中... 💤</span>
+                <span class="text-[10px] text-sky-600 font-bold mt-1.5" id="mascotStatusText">睡夢中... 💤</span>
             </div>
 
             <!-- Right Actions -->
-            <div class="flex gap-1.5">
-                <!-- Receipt Scan Button -->
-                <button onclick="openReceiptModal()" class="w-9 h-9 rounded-full bg-amber-50 text-amber-600 border border-amber-100 hover:bg-amber-100 flex items-center justify-center text-sm transition-all shadow-sm" title="智慧收據掃描">
-                    <i class="fa-solid fa-receipt"></i>
-                </button>
+            <div class="flex gap-2">
                 <!-- QR Link -->
-                <button onclick="openShareModal()" class="w-9 h-9 rounded-full bg-sky-50 text-sky-600 border border-sky-100 hover:bg-sky-100 flex items-center justify-center text-sm transition-all shadow-sm" title="分享冰箱 QR Code">
+                <button onclick="openShareModal()" class="w-11 h-11 rounded-full bg-sky-50 text-sky-600 border border-sky-200 hover:bg-sky-100 flex items-center justify-center text-lg transition-all shadow-sm" title="分享冰箱 QR Code">
                     <i class="fa-solid fa-qrcode"></i>
                 </button>
             </div>
         </header>
 
-        <!-- SUB-HEADER ALERT STRIP -->
-        <div id="ambientWarningBar" class="hidden bg-rose-50 border-b border-rose-100 px-4 py-2 flex items-center justify-between text-xs text-rose-700 animate-pulse transition-all duration-500">
-            <span class="flex items-center gap-1.5 font-medium">
-                <i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm"></i>
-                <span id="warningMsgText">警告！冰箱內有過期食材！</span>
+        <!-- MODE TOGGLE STRIP -->
+        <div class="bg-sky-50 border-b border-sky-100 px-4 py-2 flex items-center justify-between z-10 shrink-0">
+            <span class="text-xs font-black text-sky-900 flex items-center gap-1.5" id="modeStatusText">
+                <i class="fa-solid fa-eye text-sky-500"></i> 目前模式：一般介面
             </span>
-            <button onclick="speakExpirationWarning()" class="bg-rose-500 text-white px-2 py-0.5 rounded-full hover:bg-rose-600">
-                <i class="fa-solid fa-volume-high"></i> 播報
+            <button onclick="toggleSeniorMode()" class="bg-sky-500 text-white px-3 py-1 rounded-full text-xs font-black shadow-md hover:bg-sky-600 active:scale-95 transition-all flex items-center gap-1 shrink-0">
+                <i class="fa-solid fa-arrows-rotate"></i> 切換樂齡大字版
+            </button>
+        </div>
+
+        <!-- SUB-HEADER ALERT STRIP -->
+        <div id="ambientWarningBar" class="hidden bg-rose-50 border-b border-rose-100 px-4 py-3 flex items-center justify-between text-sm text-rose-800 font-bold animate-pulse transition-all duration-500">
+            <span class="flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-rose-500 text-lg"></i>
+                <span id="warningMsgText">提醒！有快過期食材！</span>
+            </span>
+            <button onclick="speakExpirationWarning()" class="bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow hover:bg-rose-600 flex items-center gap-1">
+                <i class="fa-solid fa-volume-high"></i> 聽語音
             </button>
         </div>
 
@@ -141,85 +277,90 @@
             <!-- VIEW 1: HOME (FRIDGE VIEW) -->
             <section id="page-fridge" class="space-y-4">
                 <!-- Compartment Tabs -->
-                <div class="grid grid-cols-2 gap-2 bg-sky-100/60 p-1 rounded-xl">
-                    <button onclick="setCompartment('cold')" id="tab-cold" class="py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all bg-white text-sky-800 shadow-sm">
-                        <i class="fa-solid fa-droplet text-sky-500"></i>
+                <div class="grid grid-cols-2 gap-2.5 bg-sky-100/60 p-1.5 rounded-2xl">
+                    <button onclick="setCompartment('cold')" id="tab-cold" class="py-3 px-5 rounded-xl font-black text-base flex items-center justify-center gap-2 transition-all bg-white text-sky-900 shadow">
+                        <i class="fa-solid fa-droplet text-sky-500 text-lg"></i>
                         <span>冷藏室</span>
-                        <span id="coldCount" class="bg-sky-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+                        <span id="coldCount" class="bg-sky-500 text-white text-xs px-2.5 py-0.5 rounded-full font-black">0</span>
                     </button>
-                    <button onclick="setCompartment('freezer')" id="tab-freezer" class="py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all text-sky-600 hover:text-sky-800">
-                        <i class="fa-solid fa-snowflake text-sky-400"></i>
+                    <button onclick="setCompartment('freezer')" id="tab-freezer" class="py-3 px-5 rounded-xl font-black text-base flex items-center justify-center gap-2 transition-all text-sky-700 hover:text-sky-900">
+                        <i class="fa-solid fa-snowflake text-sky-400 text-lg"></i>
                         <span>冷凍庫</span>
-                        <span id="freezerCount" class="bg-sky-400 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+                        <span id="freezerCount" class="bg-sky-400 text-white text-xs px-2.5 py-0.5 rounded-full font-black">0</span>
                     </button>
                 </div>
 
                 <!-- Food Shelf Area -->
-                <div class="bg-white border border-sky-100 rounded-3xl p-4 shadow-sm min-h-[300px] flex flex-col justify-between relative overflow-hidden">
+                <div class="bg-white border border-sky-100 rounded-3xl p-4 shadow-sm min-h-[350px] flex flex-col justify-between relative overflow-hidden">
                     
                     <!-- Decorative Fridge Shelves (Background style) -->
-                    <div class="absolute inset-x-0 top-1/3 border-b-2 border-dashed border-sky-100/50 pointer-events-none"></div>
-                    <div class="absolute inset-x-0 top-2/3 border-b-2 border-dashed border-sky-100/50 pointer-events-none"></div>
+                    <div class="absolute inset-x-0 top-1/3 border-b-2 border-dashed border-sky-100/40 pointer-events-none"></div>
+                    <div class="absolute inset-x-0 top-2/3 border-b-2 border-dashed border-sky-100/40 pointer-events-none"></div>
 
                     <!-- Shelf Header / Info -->
-                    <div class="flex justify-between items-center pb-2 border-b border-slate-50 mb-4 z-10">
-                        <span id="shelfTitle" class="text-xs font-bold text-sky-800 tracking-wide uppercase">💧 冷藏室食物列表</span>
-                        <div class="flex gap-1">
-                            <span class="text-[10px] bg-emerald-50 text-emerald-600 border border-emerald-100 px-1.5 py-0.5 rounded-md font-medium">安全</span>
-                            <span class="text-[10px] bg-amber-50 text-amber-600 border border-amber-100 px-1.5 py-0.5 rounded-md font-medium">快過期</span>
-                            <span class="text-[10px] bg-rose-50 text-rose-600 border border-rose-100 px-1.5 py-0.5 rounded-md font-medium">已過期</span>
+                    <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-4 z-10">
+                        <div class="flex items-center gap-2">
+                            <span id="shelfTitle" class="text-sm font-black text-sky-900 tracking-wide uppercase">💧 冷藏室食物列表</span>
+                            <!-- Direct Add + Button -->
+                            <button onclick="openAddModal()" class="w-8 h-8 rounded-full bg-sky-500 text-white flex items-center justify-center hover:bg-sky-600 active:scale-95 transition-all shadow-md" title="手動新增食材">
+                                <i class="fa-solid fa-plus text-sm"></i>
+                            </button>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-lg font-black">安全</span>
+                            <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg font-black">快過期</span>
+                            <span class="text-xs bg-rose-100 text-rose-800 px-2 py-0.5 rounded-lg font-black">過期</span>
                         </div>
                     </div>
 
                     <!-- Food Items Grid -->
-                    <div id="foodGrid" class="grid grid-cols-2 gap-3 z-10 flex-1 content-start">
+                    <div id="foodGrid" class="grid grid-cols-1 gap-3.5 z-10 flex-1 content-start">
                         <!-- Rendered by JS -->
                     </div>
 
                     <!-- Empty State -->
-                    <div id="emptyShelfState" class="flex flex-col items-center justify-center py-12 text-center flex-1 z-0">
-                        <img src="https://img.icons8.com/cute-clipart/128/null/empty-box.png" class="w-16 h-16 opacity-40 mb-3" alt="Empty">
-                        <p class="text-xs text-slate-400 font-medium">空空如也... 放進食物後，<br>按下下方「麥克風」或說「冰箱冰箱」來記錄吧！</p>
+                    <div id="emptyShelfState" class="flex flex-col items-center justify-center py-16 text-center flex-1 z-0">
+                        <img src="https://img.icons8.com/cute-clipart/128/null/empty-box.png" class="w-20 h-20 opacity-40 mb-3" alt="Empty">
+                        <p class="text-sm text-slate-400 font-extrabold leading-relaxed">冰箱空空如也... 放進食物後，<br>點擊上方「+」按鈕或說「冰箱冰箱」告訴我吧！</p>
                     </div>
 
                 </div>
             </section>
-
             <!-- VIEW 2: MEMO BOARD (FAMILY INTERACTION) -->
             <section id="page-memos" class="space-y-4 hidden">
                 <!-- Memo Board Intro -->
                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm flex items-start gap-3">
-                    <span class="text-2xl">📌</span>
+                    <span class="text-3xl">📌</span>
                     <div>
-                        <h3 class="font-bold text-amber-800 text-sm">家人語音留言板</h3>
-                        <p class="text-xs text-amber-700/80 mt-0.5">可以在這裡錄下「做菜小提醒」或給家人的悄悄話，大家打開冰箱時會自動聽到喔！</p>
+                        <h3 class="font-black text-amber-900 text-base">家人語音留言板</h3>
+                        <p class="text-xs text-amber-800 mt-1 font-bold leading-relaxed">可以錄下「做菜提醒」或給家人的悄悄話，點擊時就能直接用超大音量聽到喔！</p>
                     </div>
                 </div>
 
                 <!-- Messages container -->
-                <div id="memoContainer" class="grid grid-cols-1 gap-3">
+                <div id="memoContainer" class="grid grid-cols-1 gap-3.5">
                     <!-- Rendered by JS -->
                 </div>
 
                 <!-- Empty Memos -->
-                <div id="emptyMemoState" class="flex flex-col items-center justify-center py-12 text-center bg-white border border-dashed border-amber-200 rounded-3xl">
-                    <i class="fa-regular fa-envelope-open text-amber-300 text-3xl mb-2"></i>
-                    <p class="text-xs text-slate-400 font-medium">目前還沒有給家人的留言喔！</p>
+                <div id="emptyMemoState" class="flex flex-col items-center justify-center py-16 text-center bg-white border border-dashed border-amber-200 rounded-3xl">
+                    <i class="fa-regular fa-envelope-open text-amber-300 text-4xl mb-2"></i>
+                    <p class="text-sm text-slate-400 font-extrabold">目前留言板靜悄悄，來錄第一條留言吧！</p>
                 </div>
             </section>
 
             <!-- VIEW 3: SETTINGS -->
             <section id="page-settings" class="space-y-4 hidden">
                 <!-- User Voice & Interaction Config -->
-                <div class="bg-white border border-sky-100 rounded-2xl p-4 shadow-sm space-y-4">
-                    <h3 class="font-bold text-sky-800 text-sm flex items-center gap-2 border-b border-slate-50 pb-2">
-                        <i class="fa-solid fa-sliders text-sky-500"></i> 冰箱功能設定
+                <div class="bg-white border border-sky-100 rounded-3xl p-5 shadow-sm space-y-5">
+                    <h3 class="font-black text-sky-900 text-base flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-sliders text-sky-500 text-lg"></i> 冰箱功能設定
                     </h3>
                     
                     <!-- Language Selection -->
-                    <div class="space-y-1">
-                        <label class="text-xs font-bold text-slate-600 block">🗣️ 提醒與播報語言</label>
-                        <select id="settingLanguage" onchange="saveSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                    <div class="space-y-1.5">
+                        <label class="text-sm font-black text-slate-600 block">🗣️ 提醒與播報語言</label>
+                        <select id="settingLanguage" onchange="saveSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
                             <option value="zh-TW">國語 (繁體中文)</option>
                             <option value="zh-HK">廣東話 (Cantonese)</option>
                             <option value="en-US">English (英文)</option>
@@ -227,9 +368,9 @@
                     </div>
 
                     <!-- Voice Character selection -->
-                    <div class="space-y-1">
-                        <label class="text-xs font-bold text-slate-600 block">🤖 冰箱語音角色</label>
-                        <select id="settingVoice" onchange="saveSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                    <div class="space-y-1.5">
+                        <label class="text-sm font-black text-slate-600 block">🤖 冰箱語音角色</label>
+                        <select id="settingVoice" onchange="saveSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
                             <option value="squirrel">🐿️ 可愛小松鼠 (高音活潑)</option>
                             <option value="robot">🤖 科技智能機器人 (低沉扁平)</option>
                             <option value="mom">👩 暖心媽媽 (親切溫柔)</option>
@@ -237,109 +378,214 @@
                         </select>
                     </div>
 
-                    <!-- Continuous wake word "冰箱冰箱" -->
-                    <div class="flex items-center justify-between py-1 border-t border-slate-50 pt-2">
+                    <!-- Senior Mode Switch in Settings -->
+                    <div class="flex items-center justify-between py-2 border-t border-slate-100 pt-3">
                         <div>
-                            <span class="text-xs font-bold text-slate-600 block">🎙️ 語音喚醒「冰箱冰箱」</span>
-                            <span class="text-[10px] text-slate-400">啟動後會背景聆聽，說「冰箱冰箱」可喚醒</span>
+                            <span class="text-sm font-black text-slate-700 block">👵 啟動樂齡大字模式</span>
+                            <span class="text-xs text-slate-400 font-bold">為長輩設計，放大 40% 字體與特大防誤觸按鈕</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="settingSeniorMode" onchange="toggleSeniorMode()" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+
+                    <!-- Continuous wake word "冰箱冰箱" -->
+                    <div class="flex items-center justify-between py-2 border-t border-slate-100 pt-3">
+                        <div>
+                            <span class="text-sm font-black text-slate-700 block">🎙️ 語音喚醒「冰箱冰箱」</span>
+                            <span class="text-xs text-slate-400 font-bold">啟動後會在背景聆聽，隨時對冰箱說話</span>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox" id="settingWakeWord" onchange="toggleWakeWordService()" class="sr-only peer">
-                            <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
                         </label>
                     </div>
                 </div>
-
                 <!-- Manual Food Inserter Form (Fallback for no voice) -->
-                <div class="bg-white border border-sky-100 rounded-2xl p-4 shadow-sm space-y-3">
-                    <h3 class="font-bold text-sky-800 text-sm flex items-center gap-2 border-b border-slate-50 pb-2">
+                <div class="bg-white border border-sky-100 rounded-3xl p-5 shadow-sm space-y-4">
+                    <h3 class="font-black text-sky-950 text-base flex items-center gap-2 border-b border-slate-100 pb-3">
                         <i class="fa-solid fa-keyboard text-sky-500"></i> 手動快速新增
                     </h3>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="space-y-1">
-                            <label class="text-[10px] font-bold text-slate-500">食材名稱</label>
-                            <input type="text" id="manualName" placeholder="例如：鮮奶" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-black text-slate-600 block">食材名稱</label>
+                            <input type="text" id="manualName" placeholder="例如：牛奶" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none">
                         </div>
-                        <div class="space-y-1">
-                            <label class="text-[10px] font-bold text-slate-500">保存位置</label>
-                            <select id="manualLocation" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none">
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-black text-slate-600 block">保存位置</label>
+                            <select id="manualLocation" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none">
                                 <option value="cold">冷藏室</option>
                                 <option value="freezer">冷凍庫</option>
                             </select>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="space-y-1">
-                            <label class="text-[10px] font-bold text-slate-500">可放天數</label>
-                            <input type="number" id="manualDays" value="3" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-black text-slate-600 block">保鮮天數 (智慧預估)</label>
+                            <input type="number" id="manualDays" value="5" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none">
                         </div>
-                        <div class="space-y-1">
-                            <label class="text-[10px] font-bold text-slate-500">紀錄分類</label>
-                            <select id="manualType" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none">
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-black text-slate-600 block">紀錄分類</label>
+                            <select id="manualType" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none">
                                 <option value="food">🥦 食物提醒</option>
                                 <option value="memo">📌 留言板備忘</option>
                             </select>
                         </div>
                     </div>
-                    <button onclick="submitManualItem()" class="w-full bg-sky-500 text-white font-bold text-xs py-2 rounded-xl shadow-md hover:bg-sky-600 transition-all flex items-center justify-center gap-1">
-                        <i class="fa-solid fa-plus"></i> 確認新增食材
+                    <button onclick="submitManualItem()" class="w-full bg-sky-500 text-white font-black text-sm py-3.5 rounded-xl shadow-md hover:bg-sky-600 transition-all flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> 確認新增項目
                     </button>
                 </div>
 
                 <!-- API Key Configuration for Gemini -->
-                <div class="bg-sky-50/50 border border-sky-100 rounded-2xl p-4 shadow-sm space-y-2">
-                    <h3 class="font-bold text-sky-800 text-xs flex items-center gap-1.5">
-                        <i class="fa-solid fa-brain text-sky-500"></i> AI 語音理解與視覺設定
+                <div class="bg-sky-50/50 border border-sky-100 rounded-3xl p-5 shadow-sm space-y-3">
+                    <h3 class="font-black text-sky-900 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-brain text-sky-500 text-base"></i> AI 語音理解設定
                     </h3>
-                    <p class="text-[10px] text-slate-500">設定 API 金鑰可使用您專屬的頻寬，留空時系統會使用內建 AI 智慧通道進行發票與語音處理。</p>
-                    <div class="flex gap-2">
-                        <input type="password" id="geminiApiKey" placeholder="填入 Gemini API Key (可選)" class="flex-1 bg-white border border-sky-100 rounded-xl px-3 py-1.5 text-xs focus:outline-none">
-                        <button onclick="saveApiKey()" class="bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm">
+                    <p class="text-xs text-slate-500 font-bold leading-relaxed">設定金鑰可啟用真實語音語意辨識分析；留空時，系統將自動啟動「本地關鍵字引擎」，供您流暢體驗！</p>
+                    <div class="flex gap-2.5">
+                        <input type="password" id="geminiApiKey" placeholder="填入 Gemini API Key (可選)" class="flex-1 bg-white border border-sky-100 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none">
+                        <button onclick="saveApiKey()" class="bg-sky-500 hover:bg-sky-600 text-white px-4 py-2.5 rounded-xl text-sm font-black shadow-sm shrink-0">
                             儲存
                         </button>
                     </div>
                 </div>
             </section>
         </main>
-
         <!-- FLOATING BOTTOM CONTROLS (MIC & MAIN TRIGGER) -->
-        <div class="absolute bottom-0 left-0 w-full bg-white border-t border-sky-50 px-6 py-4 flex justify-between items-center z-40 shadow-[0_-5px_15px_rgba(0,0,0,0.02)]">
+        <div class="absolute bottom-0 left-0 w-full bg-white border-t border-sky-100 px-6 py-4 flex justify-between items-center z-40 shadow-[0_-5px_20px_rgba(0,0,0,0.04)]">
             
             <!-- Food List Tab -->
-            <button onclick="switchTab('fridge')" id="btn-tab-fridge" class="flex flex-col items-center gap-1 text-sky-500 font-bold">
-                <div class="w-9 h-9 rounded-full bg-sky-50 flex items-center justify-center text-base">
+            <button onclick="switchTab('fridge')" id="btn-tab-fridge" class="flex flex-col items-center gap-1.5 text-sky-500 font-black">
+                <div class="w-11 h-11 rounded-full bg-sky-50 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-bowl-food"></i>
                 </div>
-                <span class="text-[10px]">我的食材</span>
+                <span class="text-xs">我的食材</span>
             </button>
 
-            <!-- Large Microphone Wave Controller -->
-            <div class="relative -mt-8 flex flex-col items-center">
+            <!-- Large Microphone Wave Controller (1.5x Scaling Support) -->
+            <div class="relative -mt-9 flex flex-col items-center">
                 <!-- Glowing Outer Rings -->
-                <div id="micRing" class="absolute inset-0 w-16 h-16 rounded-full bg-sky-400 opacity-25 scale-110 hidden"></div>
-                <button id="micBtn" onclick="toggleSpeechRecording()" class="w-16 h-16 rounded-full bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center text-2xl shadow-lg relative z-10 transition-all duration-300">
-                    <i class="fa-solid fa-microphone" id="micIcon"></i>
+                <div id="micRing" class="absolute inset-0 w-20 h-20 rounded-full bg-sky-400 opacity-25 scale-110 hidden transition-all duration-300"></div>
+                <button id="micBtn" onclick="toggleSpeechRecording()" class="w-20 h-20 rounded-full bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center text-3xl shadow-xl relative z-10 transition-all duration-300">
+                    <i class="fa-solid fa-microphone animate-breath" id="micIcon"></i>
                 </button>
-                <span class="text-[10px] text-slate-500 font-semibold mt-1" id="micSubtext">點擊錄音</span>
+                <span class="text-xs text-sky-950 font-black mt-2 tracking-wide" id="micSubtext">點我說話</span>
             </div>
 
             <!-- Memo Wall Tab -->
-            <button onclick="switchTab('memos')" id="btn-tab-memos" class="flex flex-col items-center gap-1 text-slate-400 hover:text-sky-500 font-medium">
-                <div class="w-9 h-9 rounded-full bg-slate-50 flex items-center justify-center text-base">
+            <button onclick="switchTab('memos')" id="btn-tab-memos" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-sky-500 font-bold">
+                <div class="w-11 h-11 rounded-full bg-slate-50 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-envelope"></i>
                 </div>
-                <span class="text-[10px]">留言板</span>
+                <span class="text-xs">留言板</span>
             </button>
 
         </div>
 
     </div>
 
+    <!-- ADD FOOD MODAL -->
+    <div id="addFoodModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl flex flex-col space-y-4 border border-sky-100 max-h-[90vh] overflow-y-auto no-scrollbar">
+            <h4 class="font-black text-sky-950 text-xl flex items-center gap-2">
+                <i class="fa-solid fa-plus text-sky-500"></i> 新增食材項目
+            </h4>
+            <div class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="text-sm font-black text-slate-700 block">食材名稱</label>
+                    <input type="text" id="addFoodName" placeholder="例如：鮮奶、高麗菜" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-sm font-black text-slate-700 block">保存位置</label>
+                    <select id="addFoodLocation" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <option value="cold">💧 冷藏室</option>
+                        <option value="freezer">❄️ 冷凍庫</option>
+                    </select>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-sm font-black text-slate-700 block">冰入時間 (購買日)</label>
+                    <input type="date" id="addFoodBuyDate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-sm font-black text-slate-700 block">到期時間</label>
+                    <input type="date" id="addFoodExpiry" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeAddModal()" class="flex-1 border border-slate-300 text-slate-600 font-bold py-3 rounded-xl text-sm hover:bg-slate-50 transition-all">
+                    取消
+                </button>
+                <button onclick="submitNewFoodItem()" class="flex-1 bg-sky-500 text-white font-black py-3 rounded-xl text-sm hover:bg-sky-600 shadow-md transition-all">
+                    確定加入
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- EDIT FOOD MODAL -->
+    <div id="editFoodModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl flex flex-col space-y-4 border border-sky-100 max-h-[90vh] overflow-y-auto no-scrollbar">
+            <h4 class="font-black text-sky-950 text-xl flex items-center gap-2">
+                <i class="fa-solid fa-pen-to-square text-sky-500"></i> 修改食材與時間
+            </h4>
+            <div class="space-y-4">
+                <input type="hidden" id="editFoodId">
+                <div class="space-y-1.5">
+                    <label class="text-sm font-black text-slate-700 block">食材名稱</label>
+                    <input type="text" id="editFoodName" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-sm font-black text-slate-700 block">保存位置</label>
+                    <select id="editFoodLocation" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <option value="cold">💧 冷藏室</option>
+                        <option value="freezer">❄️ 冷凍庫</option>
+                    </select>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-sm font-black text-slate-700 block">冰入時間 (購買日)</label>
+                    <input type="date" id="editFoodBuyDate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-sm font-black text-slate-700 block">到期時間</label>
+                    <input type="date" id="editFoodExpiry" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeEditModal()" class="flex-1 border border-slate-300 text-slate-600 font-bold py-3 rounded-xl text-sm hover:bg-slate-50 transition-all">
+                    取消
+                </button>
+                <button onclick="saveFoodEdit()" class="flex-1 bg-sky-500 text-white font-black py-3 rounded-xl text-sm hover:bg-sky-600 shadow-md transition-all">
+                    儲存修改
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM EAT CONFIRMATION MODAL (PREVENTS ACCIDENTAL EAT CLICKS) -->
+    <div id="eatConfirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-6 shadow-2xl flex flex-col items-center text-center space-y-4 border border-sky-100">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl">
+                <i class="fa-solid fa-cookie-bite animate-bounce"></i>
+            </div>
+            <h4 class="font-black text-slate-900 text-lg" id="eatConfirmTitle">這項食物吃完了嗎？</h4>
+            <p class="text-sm text-slate-500 font-extrabold animate-pulse" id="eatConfirmText">您即將把「食材」從冰箱中移除。</p>
+            <input type="hidden" id="eatConfirmId">
+            <div class="flex gap-2.5 w-full pt-2">
+                <button onclick="closeEatConfirmModal()" class="flex-1 border border-slate-300 text-slate-700 py-3 rounded-xl text-sm font-bold hover:bg-slate-50 transition-all">
+                    沒有，按錯了
+                </button>
+                <button onclick="confirmEatFoodItem()" class="flex-1 bg-emerald-500 text-white py-3 rounded-xl text-sm font-black hover:bg-emerald-600 shadow-md transition-all">
+                    對！吃完了
+                </button>
+            </div>
+        </div>
+    </div>
     <!-- VOICE RECORDING DIALOG MODAL -->
     <div id="voiceModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
         <div class="bg-white rounded-3xl w-full max-w-xs p-6 shadow-2xl flex flex-col items-center space-y-4 border border-sky-100">
             <!-- Animated Soundwaves -->
-            <div class="flex items-center justify-center gap-1 h-12 w-full" id="waveContainer">
+            <div class="flex items-center justify-center gap-1.5 h-12 w-full" id="waveContainer">
                 <div class="w-1.5 h-6 bg-sky-400 rounded-full animate-pulse"></div>
                 <div class="w-1.5 h-10 bg-sky-500 rounded-full animate-pulse" style="animation-delay: 0.1s"></div>
                 <div class="w-1.5 h-4 bg-sky-400 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
@@ -350,21 +596,21 @@
 
             <!-- AI Status Text -->
             <div class="text-center">
-                <h4 class="font-bold text-sky-800 text-sm" id="voiceModalTitle">正在傾聽您的聲音...</h4>
-                <p class="text-[11px] text-slate-400 mt-1">例如：「我冰了牛奶在冷藏，大概放三天」</p>
+                <h4 class="font-black text-sky-900 text-base" id="voiceModalTitle">正在傾聽您的聲音...</h4>
+                <p class="text-xs text-slate-400 mt-1 font-bold">例如：「我冰了牛奶在冷藏，大概放三天」</p>
             </div>
 
             <!-- Live Transcript Bubble -->
-            <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3 w-full min-h-[60px] max-h-[100px] overflow-y-auto text-xs text-sky-900 font-medium no-scrollbar" id="voiceTranscript">
+            <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3 w-full min-h-[70px] max-h-[120px] overflow-y-auto text-sm text-sky-900 font-extrabold no-scrollbar" id="voiceTranscript">
                 等待您的指令...
             </div>
 
             <!-- Modal Action Buttons -->
-            <div class="flex gap-2 w-full">
-                <button onclick="cancelSpeechRecording()" class="flex-1 border border-slate-200 text-slate-500 py-2 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all">
+            <div class="flex gap-2 w-full pt-2">
+                <button onclick="cancelSpeechRecording()" class="flex-1 border border-slate-300 text-slate-600 py-3 rounded-xl text-sm font-bold hover:bg-slate-50 transition-all">
                     取消
                 </button>
-                <button onclick="stopSpeechAndProcess()" class="flex-1 bg-sky-500 text-white py-2 rounded-xl text-xs font-bold hover:bg-sky-600 shadow-md transition-all">
+                <button onclick="stopSpeechAndProcess()" class="flex-1 bg-sky-500 text-white py-3 rounded-xl text-sm font-black hover:bg-sky-600 shadow-md transition-all">
                     我說完了
                 </button>
             </div>
@@ -372,125 +618,45 @@
     </div>
 
     <!-- AI REPLY POPUP CARD -->
-    <div id="aiReplyCard" class="absolute bottom-24 inset-x-4 bg-white/95 border-2 border-emerald-400 rounded-3xl p-4 shadow-2xl z-50 flex items-start gap-3 transition-all duration-300 translate-y-12 opacity-0 pointer-events-none">
-        <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-lg shadow-md shrink-0">
+    <div id="aiReplyCard" class="absolute bottom-28 inset-x-4 bg-white/95 border-2 border-emerald-400 rounded-3xl p-4 shadow-2xl z-50 flex items-start gap-3 transition-all duration-300 translate-y-12 opacity-0 pointer-events-none">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-xl shadow-md shrink-0">
             <i class="fa-solid fa-sparkles animate-spin" style="animation-duration: 4s;"></i>
         </div>
         <div class="flex-1 space-y-1">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold text-emerald-800" id="aiReplyHeader">💡 冰箱冰冰確認：</span>
-                <button onclick="hideAiReply()" class="text-slate-400 hover:text-slate-600 text-xs">
+                <button onclick="hideAiReply()" class="text-slate-400 hover:text-slate-600 text-sm">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <p id="aiReplyText" class="text-xs text-slate-700 leading-relaxed font-semibold">收到！已經幫您把食物記錄好了喔！</p>
+            <p id="aiReplyText" class="text-sm text-slate-700 leading-relaxed font-black">收到！已經幫您把食物記錄好了喔！</p>
         </div>
     </div>
 
-    <!-- QR CODE SHARE MODAL -->
-    <div id="shareModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
+    <!-- SHARE MODAL -->
+    <div id="shareModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
         <div class="bg-white rounded-3xl w-full max-w-xs p-6 shadow-2xl flex flex-col items-center space-y-4 border border-sky-100">
             <div class="flex justify-between w-full items-center">
-                <h4 class="font-bold text-sky-800 text-sm">📲 家人共享冰箱</h4>
+                <h4 class="font-bold text-sky-950 text-base">📲 家人共享冰箱</h4>
                 <button onclick="closeShareModal()" class="text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-xmark text-sm"></i>
+                    <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <p class="text-[11px] text-slate-500 text-center leading-relaxed">讓家人用手機掃描下方 QR Code，就能立即進到同一個智慧冰箱，共享食材清單與留言板！</p>
-            
-            <!-- QR code image container -->
+            <p class="text-xs text-slate-500 text-center leading-relaxed">讓家人用手機掃描下方 QR Code，就能立即進到同一個智慧冰箱，共享食材清單與留言板！</p>
             <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                <img id="qrImage" src="" class="w-48 h-48 rounded-xl shadow-inner" alt="Shared Fridge QR">
+                <img id="qrImage" src="" class="w-48 h-48 rounded-xl shadow-inner mx-auto" alt="Shared Fridge QR">
             </div>
-
-            <button onclick="closeShareModal()" class="w-full bg-sky-500 text-white py-2 rounded-xl text-xs font-bold hover:bg-sky-600 shadow-md transition-all">
+            <button onclick="closeShareModal()" class="w-full bg-sky-500 text-white py-3 rounded-xl text-xs font-bold hover:bg-sky-600 shadow-md transition-all">
                 關閉
             </button>
         </div>
     </div>
 
-    <!-- RECEIPT SCANNER DIALOG MODAL -->
-    <div id="receiptModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
-        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl flex flex-col space-y-4 border border-sky-100 max-h-[90vh] overflow-y-auto no-scrollbar">
-            
-            <div class="flex justify-between items-center pb-2 border-b border-sky-50">
-                <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm shadow">
-                        <i class="fa-solid fa-receipt"></i>
-                    </span>
-                    <h4 class="font-bold text-sky-900 text-base">智慧收據/發票掃描</h4>
-                </div>
-                <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Upload Area -->
-            <div id="receiptUploadArea" class="border-2 border-dashed border-sky-200 rounded-2xl p-6 text-center cursor-pointer hover:bg-sky-50/50 transition-all relative" onclick="triggerReceiptUpload()">
-                <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="handleReceiptFileSelect(event)">
-                <div class="space-y-2">
-                    <i class="fa-solid fa-cloud-arrow-up text-sky-400 text-3xl"></i>
-                    <p class="text-xs font-bold text-sky-800">點擊此處拍照、或上傳發票收據圖片</p>
-                    <p class="text-[10px] text-slate-400">系統將運用 AI 自動解析食材名稱與保鮮天數</p>
-                </div>
-            </div>
-
-            <!-- Preview Image & Processing Panel -->
-            <div id="receiptPreviewContainer" class="hidden space-y-3">
-                <div class="relative rounded-2xl overflow-hidden border border-slate-200 max-h-48 flex items-center justify-center bg-slate-900">
-                    <img id="receiptPreviewImg" src="" class="max-w-full max-h-48 object-contain" alt="Receipt Preview">
-                    <button onclick="clearReceiptUpload()" class="absolute top-2 right-2 w-7 h-7 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center text-xs">
-                        <i class="fa-solid fa-trash"></i>
-                    </button>
-                </div>
-
-                <!-- Run Analysis Trigger -->
-                <button id="btnAnalyzeReceipt" onclick="analyzeReceiptImage()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-brain"></i>
-                    <span>開始 AI 智慧解析</span>
-                </button>
-            </div>
-
-            <!-- Loading Spinner inside Modal -->
-            <div id="receiptScannerLoading" class="hidden flex-col items-center py-6 space-y-2 text-center">
-                <i class="fa-solid fa-spinner animate-spin text-3xl text-amber-500"></i>
-                <p class="text-xs font-bold text-sky-900 animate-pulse">冰冰助手正在逐行掃描發票明細...</p>
-                <p class="text-[10px] text-slate-400">正在估計各種食材適合放「冷藏」或「冷凍」，並估算保鮮期</p>
-            </div>
-
-            <!-- Identified Ingredients List Output -->
-            <div id="receiptResultsContainer" class="hidden space-y-3">
-                <div class="flex justify-between items-center text-xs">
-                    <span class="font-extrabold text-sky-950">📋 AI 辨識出的食材明細 :</span>
-                    <button onclick="toggleSelectAllReceiptItems(this)" class="text-sky-600 hover:text-sky-800 font-extrabold">全部取消勾選</button>
-                </div>
-
-                <!-- Form wrapper to allow editing before saving -->
-                <div id="receiptResultsList" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar pr-1">
-                    <!-- Loaded dynamically via JS -->
-                </div>
-
-                <!-- Confirm & Insert button -->
-                <div class="pt-2 border-t border-sky-50 flex gap-2">
-                    <button onclick="clearReceiptUpload()" class="flex-1 border border-slate-200 text-slate-500 font-bold py-2 rounded-xl text-xs hover:bg-slate-50 transition-all">
-                        重新上傳
-                    </button>
-                    <button onclick="submitReceiptItems()" class="flex-1 bg-sky-500 text-white font-bold py-2 rounded-xl text-xs hover:bg-sky-600 shadow-md transition-all flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-check-double"></i>
-                        <span>確認無誤，一鍵入庫！</span>
-                    </button>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- CONFIRMATION TOAST -->
-    <div id="toastMessage" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg z-50 flex items-center gap-1.5 transition-all duration-300 opacity-0 scale-95 pointer-events-none">
+    <!-- TOAST MESSAGES -->
+    <div id="toastMessage" class="fixed bottom-28 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white text-sm px-6 py-3.5 rounded-full shadow-2xl z-50 flex items-center gap-2 transition-all duration-300 opacity-0 scale-95 pointer-events-none">
         <i class="fa-solid fa-circle-check text-emerald-400"></i>
-        <span id="toastText">成功儲存！</span>
+        <span id="toastText">儲存成功！</span>
     </div>
-
     <!-- FIREBASE AND JS SCRIPTS -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -505,6 +671,78 @@
         let memos = [];
         let activeCompartment = 'cold'; // cold or freezer
         let activeTab = 'fridge'; // fridge, memos, settings
+        let isSeniorMode = false; // Accessibility Toggle State
+
+        // ==========================================
+        // 🥦 食材保存天數預設資料庫與智慧判斷規則
+        // ==========================================
+        const FOOD_PRESETS = {
+            "牛奶": { "cold": 5, "freezer": 0 },
+            "鮮奶": { "cold": 5, "freezer": 0 },
+            "雞蛋": { "cold": 45, "freezer": 0 },
+            "蛋": { "cold": 45, "freezer": 0 },
+            "雞胸肉": { "cold": 2, "freezer": 270 },
+            "雞腿": { "cold": 2, "freezer": 270 },
+            "豬肉": { "cold": 5, "freezer": 365 },
+            "牛肉": { "cold": 5, "freezer": 365 },
+            "鮭魚": { "cold": 2, "freezer": 90 },
+            "蝦子": { "cold": 2, "freezer": 180 },
+            "菠菜": { "cold": 5, "freezer": 240 },
+            "高麗菜": { "cold": 10, "freezer": 300 },
+            "草莓": { "cold": 3, "freezer": 180 },
+            "蘋果": { "cold": 10, "freezer": 180 }
+        };
+
+        // Core dynamic preservation helper with fallback category checks
+        window.getSuggestedPreservationDays = function(foodName, location) {
+            if (!foodName) return 3;
+            const name = foodName.trim();
+
+            // 1. Exact preset lookup
+            if (FOOD_PRESETS[name]) {
+                const val = FOOD_PRESETS[name][location];
+                if (val !== undefined && val > 0) return val;
+            }
+
+            // 2. Fuzzy / contains match lookup
+            for (const key in FOOD_PRESETS) {
+                if (name.includes(key) || key.includes(name)) {
+                    const val = FOOD_PRESETS[key][location];
+                    if (val !== undefined && val > 0) return val;
+                }
+            }
+
+            // 3. Fallback to smart food category estimation
+            const lowName = name.toLowerCase();
+
+            // Seafood Category
+            if (/魚|蝦|蟹|蛤|貝|海鮮|小卷|透抽|鮭|鱈|鯖|鯛|蠔|小卷|軟絲|干貝|章魚/.test(lowName)) {
+                return location === 'cold' ? 2 : 90;
+            }
+            // Meat Category
+            if (/肉|雞|豬|牛|羊|鴨|鵝|排|骨|培根|火腿|熱狗|香腸|貢丸/.test(lowName)) {
+                return location === 'cold' ? 3 : 180;
+            }
+            // Dairy & Eggs Category
+            if (/奶|乳|蛋|起司|優格|乾酪|芝士|拿鐵|布丁/.test(lowName)) {
+                return location === 'cold' ? 7 : 30;
+            }
+            // Vegetables Category
+            if (/菜|葉|椒|菇|筍|瓜|茄|蘿蔔|蔥|蒜|薑|蘆筍|花椰菜|芹菜|白菜/.test(lowName)) {
+                return location === 'cold' ? 5 : 90;
+            }
+            // Fruits Category
+            if (/莓|蘋果|梨|桃|蕉|瓜|橘|橙|檸檬|芒果|西瓜|葡萄|奇異果|鳳梨|櫻桃/.test(lowName)) {
+                return location === 'cold' ? 7 : 120;
+            }
+            // Prepared Food / Leftovers Category
+            if (/湯|飯|麵|剩|熟食|水餃|包子|饅頭|披薩|咖哩/.test(lowName)) {
+                return location === 'cold' ? 3 : 30;
+            }
+
+            // Default safe fallback if category is totally unknown
+            return location === 'cold' ? 3 : 30;
+        };
         
         // Sound and Speech instances
         const synth = window.speechSynthesis;
@@ -566,7 +804,6 @@
         if (localConfig) {
             appConfig = { ...appConfig, ...JSON.parse(localConfig) };
         }
-
         // Initialize App
         window.addEventListener('load', async () => {
             // Apply loaded UI configs
@@ -574,6 +811,14 @@
             document.getElementById('settingVoice').value = appConfig.voice;
             document.getElementById('settingWakeWord').checked = appConfig.wakeWord;
             document.getElementById('geminiApiKey').value = appConfig.geminiKey || '';
+
+            // Apply Senior Mode from memory
+            const localSenior = localStorage.getItem('bingbing_seniormode');
+            if (localSenior === 'true') {
+                isSeniorMode = true;
+                document.getElementById('settingSeniorMode').checked = true;
+            }
+            applySeniorModeUI();
 
             // Setup QR Code image link
             document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&color=0284c7&data=${encodeURIComponent(window.location.href)}`;
@@ -625,8 +870,55 @@
             if (appConfig.wakeWord) {
                 toggleWakeWordService(true);
             }
+
+            // Register dynamic real-time preservation estimators
+            registerLivePreservationEstimators();
         });
 
+        // Register event listeners to calculate expiry dates dynamically as the user types
+        function registerLivePreservationEstimators() {
+            // Modal Add Fields
+            const addNameInput = document.getElementById('addFoodName');
+            const addLocSelect = document.getElementById('addFoodLocation');
+            const addBuyDateInput = document.getElementById('addFoodBuyDate');
+            const addExpiryInput = document.getElementById('addFoodExpiry');
+
+            const updateModalExpiry = () => {
+                const name = addNameInput.value;
+                const location = addLocSelect.value;
+                const buyDateVal = addBuyDateInput.value;
+                
+                if (!buyDateVal) return;
+                
+                const days = window.getSuggestedPreservationDays(name, location);
+                const d = new Date(buyDateVal);
+                d.setDate(d.getDate() + days);
+                
+                const expYear = d.getFullYear();
+                const expMonth = String(d.getMonth() + 1).padStart(2, '0');
+                const expDay = String(d.getDate()).padStart(2, '0');
+                addExpiryInput.value = `${expYear}-${expMonth}-${expDay}`;
+            };
+
+            addNameInput.addEventListener('input', updateModalExpiry);
+            addLocSelect.addEventListener('change', updateModalExpiry);
+            addBuyDateInput.addEventListener('change', updateModalExpiry);
+
+            // Settings Quick Add Fields
+            const manualNameInput = document.getElementById('manualName');
+            const manualLocSelect = document.getElementById('manualLocation');
+            const manualDaysInput = document.getElementById('manualDays');
+
+            const updateManualDays = () => {
+                const name = manualNameInput.value;
+                const location = manualLocSelect.value;
+                const suggested = window.getSuggestedPreservationDays(name, location);
+                manualDaysInput.value = suggested;
+            };
+
+            manualNameInput.addEventListener('input', updateManualDays);
+            manualLocSelect.addEventListener('change', updateManualDays);
+        }
         // Setup real-time Firestore listeners
         function setupFirestoreListeners(appId) {
             // Foods stream
@@ -709,6 +1001,51 @@
             }
             showToast("留言已撤除！");
         }
+        // ==========================================
+        // 👵 樂齡/一般 模式雙向切換邏輯
+        // ==========================================
+        window.toggleSeniorMode = function() {
+            isSeniorMode = !isSeniorMode;
+            localStorage.setItem('bingbing_seniormode', isSeniorMode);
+            applySeniorModeUI();
+        }
+
+        function applySeniorModeUI() {
+            const body = document.body;
+            const statusText = document.getElementById('modeStatusText');
+            const toggleBtns = document.querySelectorAll('[onclick="toggleSeniorMode()"]');
+            const toggleCheck = document.getElementById('settingSeniorMode');
+            
+            if (toggleCheck) {
+                toggleCheck.checked = isSeniorMode;
+            }
+
+            if (isSeniorMode) {
+                body.classList.add('senior-mode');
+                if (statusText) {
+                    statusText.innerHTML = `<i class="fa-solid fa-eye-low-vision text-amber-500 animate-pulse"></i> 目前模式：樂齡大字版`;
+                }
+                toggleBtns.forEach(btn => {
+                    btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> 切換一般介面`;
+                    btn.className = "bg-slate-600 text-white px-4 py-2 rounded-xl text-sm font-black shadow-md hover:bg-slate-700 active:scale-95 transition-all flex items-center gap-1.5 shrink-0";
+                });
+                showToast("👵 已啟動：樂齡大字版介面！");
+            } else {
+                body.classList.remove('senior-mode');
+                if (statusText) {
+                    statusText.innerHTML = `<i class="fa-solid fa-eye text-sky-500"></i> 目前模式：一般介面`;
+                }
+                toggleBtns.forEach(btn => {
+                    btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> 切換樂齡大字版`;
+                    btn.className = "bg-sky-500 text-white px-3 py-1 rounded-full text-xs font-black shadow-md hover:bg-sky-600 active:scale-95 transition-all flex items-center gap-1 shrink-0";
+                });
+                showToast("📱 已切換回：一般使用者介面！");
+            }
+            
+            // Re-render arrays to update dynamically based on font size setting changes
+            renderApp();
+            renderMemos();
+        }
 
         // Render food items inside the selected compartment
         function renderApp() {
@@ -736,7 +1073,7 @@
 
             filteredFoods.forEach(food => {
                 const now = new Date();
-                const buyDate = new Date(food.buyDate);
+                const buyDate = food.buyDate ? new Date(food.buyDate) : new Date();
                 const expiryDate = new Date(food.expiryDate);
                 
                 // Calculate remaining days
@@ -763,28 +1100,32 @@
 
                 const emoji = food.emoji || getEmojiForFood(food.name);
 
+                // EXCELLENCE: Highly accessible card with huge fonts, distinct edit and confirmation triggers
                 const itemHtml = `
-                    <div class="border rounded-2xl p-3 flex flex-col justify-between shadow-sm relative overflow-hidden transition-all hover:scale-[1.02] ${statusClass}">
+                    <div class="border rounded-2xl p-4 flex flex-col justify-between shadow-sm relative overflow-hidden transition-all hover:scale-[1.01] ${statusClass}">
                         <!-- Expiration Status Badge -->
-                        <span class="absolute top-2 right-2 text-[9px] px-1.5 py-0.5 rounded-full font-extrabold ${badgeClass}">
+                        <span class="absolute top-3 right-3 text-xs px-2.5 py-1 rounded-full font-black tracking-wide ${badgeClass}">
                             ${daysText}
                         </span>
                         
-                        <div class="flex items-center gap-2">
-                            <span class="text-2xl">${emoji}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl shrink-0">${emoji}</span>
                             <div class="overflow-hidden">
-                                <h4 class="font-extrabold text-xs truncate pr-10">${food.name}</h4>
-                                <p class="text-[9px] text-slate-500 font-medium">放了：${getFormatedDateString(buyDate)}</p>
+                                <h4 class="font-black text-base text-slate-900 truncate pr-16">${food.name}</h4>
+                                <p class="text-xs text-slate-500 font-bold mt-0.5">冰入：${getFormatedDateString(buyDate)}</p>
                             </div>
                         </div>
 
                         <!-- Action bar -->
-                        <div class="flex justify-between items-center mt-3 pt-2 border-t border-slate-100">
-                            <span class="text-[9px] text-slate-500">
-                                期限: ${getFormatedDateString(expiryDate)}
-                            </span>
-                            <button onclick="eatFoodItem('${food.id}')" class="text-[10px] text-sky-600 hover:text-sky-800 font-extrabold flex items-center gap-1">
-                                <i class="fa-solid fa-circle-check"></i> 吃完
+                        <div class="flex justify-between items-center mt-4 pt-3 border-t border-slate-200/60 gap-3">
+                            <!-- Left: Edit Item -->
+                            <button onclick="openEditModal('${food.id}')" class="text-xs text-sky-600 hover:text-sky-800 font-black flex items-center gap-1 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-100 hover:scale-105 active:scale-95 transition-all flex-1">
+                                <i class="fa-solid fa-pen-to-square"></i> 修改
+                            </button>
+
+                            <!-- Right: Safe Confirm Eat -->
+                            <button onclick="requestEatFoodItem('${food.id}', '${food.name}')" class="text-xs text-emerald-700 hover:text-emerald-950 font-black flex items-center gap-1 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 hover:scale-105 active:scale-95 transition-all flex-1">
+                                <i class="fa-solid fa-check"></i> 吃完了
                             </button>
                         </div>
                     </div>
@@ -794,7 +1135,6 @@
 
             checkForAmbientWarnings();
         }
-
         // Render Message board memos
         function renderMemos() {
             const memoContainer = document.getElementById('memoContainer');
@@ -824,17 +1164,17 @@
                 
                 const memoHtml = `
                     <div class="border rounded-2xl p-4 shadow-sm flex flex-col justify-between relative transition-all ${style}">
-                        <button onclick="removeMemo('${memo.id}')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600 text-xs">
+                        <button onclick="removeMemo('${memo.id}')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-base p-1">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                         <div>
-                            <div class="flex items-center gap-1.5 mb-2">
-                                <span class="text-sm">📌</span>
-                                <span class="text-[10px] font-extrabold uppercase bg-white/60 px-1.5 py-0.5 rounded-md">${memo.type === 'memo' ? '家人備忘' : '重要提醒'}</span>
+                            <div class="flex items-center gap-1.5 mb-2.5">
+                                <span class="text-base">📌</span>
+                                <span class="text-xs font-black uppercase bg-white/70 px-2 py-0.5 rounded-md">${memo.type === 'memo' ? '家人備忘' : '重要提醒'}</span>
                             </div>
-                            <p class="text-xs font-bold leading-relaxed whitespace-pre-wrap">${memo.content}</p>
+                            <p class="text-base font-black leading-relaxed whitespace-pre-wrap">${memo.content}</p>
                         </div>
-                        <div class="flex items-center justify-between border-t border-black/5 mt-3 pt-2 text-[9px] opacity-75">
+                        <div class="flex items-center justify-between border-t border-black/5 mt-4 pt-2.5 text-xs font-bold opacity-75">
                             <span>來自家庭成員</span>
                             <span>${formattedDate}</span>
                         </div>
@@ -856,18 +1196,17 @@
 
             if (hasExpired) {
                 warningBar.classList.remove('hidden');
-                glowBorder.className = "absolute top-0 left-0 w-full h-1.5 bg-rose-500 shadow-neon-red z-50 transition-all duration-500";
+                glowBorder.className = "absolute top-0 left-0 w-full h-2 bg-rose-500 shadow-neon-red z-50 transition-all duration-500";
                 updateChibiFace('scared');
             } else {
                 warningBar.classList.add('hidden');
-                glowBorder.className = "absolute top-0 left-0 w-full h-1.5 bg-sky-400 shadow-neon-blue z-50 transition-all duration-500";
+                glowBorder.className = "absolute top-0 left-0 w-full h-2 bg-sky-400 shadow-neon-blue z-50 transition-all duration-500";
                 updateChibiFace('smile');
             }
         }
 
         // Expiration Warning Voice Broadcast
         window.speakExpirationWarning = function() {
-            // Find expired or expiring foods
             const expired = foods.filter(f => {
                 const rem = Math.ceil((new Date(f.expiryDate).getTime() - new Date().getTime()) / (24 * 60 * 60 * 1000));
                 return rem <= 0;
@@ -881,18 +1220,18 @@
             
             if (expired.length > 0) {
                 sfx.playWarning();
-                speechText += `提醒！冰箱內有過期食物：${expired.map(f => f.name).join('、')}，已經過期了，請不要食用。`;
+                speechText += `有過期食物：${expired.map(f => f.name).join('、')}，已經過期了，請不要食用。`;
             }
             if (expiring.length > 0) {
-                speechText += `還有，${expiring.map(f => f.name).join('、')}快過期囉，請記得盡快吃完。`;
+                speechText += `還有，${expiring.map(f => f.name).join('、')}快過期囉，請記得吃完。`;
             }
 
             if (memos.length > 0) {
-                speechText += ` 家人留言板有 ${memos.length} 條新留言。`;
+                speechText += ` 留言板有 ${memos.length} 條留言。`;
             }
 
             if (speechText === "") {
-                speakText("目前冰箱裡的食材都很健康安全喔！");
+                speakText("目前冰箱裡的食材都很安全喔！");
             } else {
                 speakText(speechText);
             }
@@ -936,7 +1275,6 @@
             
             synth.speak(utterance);
         }
-
         // Chibi Face Customizer
         function updateChibiFace(state) {
             const eyes = document.getElementById('chibiEyes');
@@ -946,45 +1284,45 @@
 
             // Default
             eyes.innerHTML = `
-                <div class="w-2.5 h-2.5 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
-                <div class="w-2.5 h-2.5 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
+                <div class="w-3 h-3 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
+                <div class="w-3 h-3 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
             `;
-            mouth.className = "w-3.5 h-1.5 border-b-2 border-sky-800 rounded-b-full mt-1 transition-all duration-300";
-            indicator.className = "absolute top-1 right-1.5 w-2 h-2 rounded-full bg-sky-400 animate-pulse";
+            mouth.className = "w-4 h-2 border-b-2 border-sky-800 rounded-b-full mt-1.5 transition-all duration-300";
+            indicator.className = "absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse";
             statusText.innerText = "運作中... ❄️";
 
             if (state === 'listening') {
                 eyes.innerHTML = `
-                    <div class="w-3 h-3 bg-sky-600 rounded-full animate-bounce"></div>
-                    <div class="w-3 h-3 bg-sky-600 rounded-full animate-bounce" style="animation-delay: 0.15s"></div>
+                    <div class="w-3.5 h-3.5 bg-sky-600 rounded-full animate-bounce"></div>
+                    <div class="w-3.5 h-3.5 bg-sky-600 rounded-full animate-bounce" style="animation-delay: 0.15s"></div>
                 `;
-                mouth.className = "w-3.5 h-2 bg-sky-600 rounded-full mt-1";
-                indicator.className = "absolute top-1 right-1.5 w-2 h-2 rounded-full bg-yellow-400 animate-ping";
-                statusText.innerText = "大口傾聽中... 🎙️";
+                mouth.className = "w-4 h-3 bg-sky-600 rounded-full mt-1.5";
+                indicator.className = "absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping";
+                statusText.innerText = "正在聽說話... 🎙️";
             } else if (state === 'thinking') {
                 eyes.innerHTML = `
-                    <i class="fa-solid fa-spinner animate-spin text-xs text-sky-500"></i>
-                    <i class="fa-solid fa-spinner animate-spin text-xs text-sky-500"></i>
+                    <i class="fa-solid fa-spinner animate-spin text-sm text-sky-500"></i>
+                    <i class="fa-solid fa-spinner animate-spin text-sm text-sky-500"></i>
                 `;
-                mouth.className = "w-3.5 h-0.5 bg-sky-800 mt-1.5";
-                indicator.className = "absolute top-1 right-1.5 w-2 h-2 rounded-full bg-sky-500 animate-spin";
-                statusText.innerText = "計算食材保鮮天數... 🧠";
+                mouth.className = "w-4 h-0.5 bg-sky-800 mt-2";
+                indicator.className = "absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-sky-500 animate-spin";
+                statusText.innerText = "正在算天數... 🧠";
             } else if (state === 'happy') {
                 eyes.innerHTML = `
-                    <span class="text-[10px] leading-none text-rose-500 font-bold">♥</span>
-                    <span class="text-[10px] leading-none text-rose-500 font-bold">♥</span>
+                    <span class="text-xs leading-none text-rose-500 font-bold">♥</span>
+                    <span class="text-xs leading-none text-rose-500 font-bold">♥</span>
                 `;
-                mouth.className = "w-4 h-2.5 border-b-2 border-rose-500 rounded-b-full mt-0.5";
-                indicator.className = "absolute top-1 right-1.5 w-2 h-2 rounded-full bg-emerald-400";
-                statusText.innerText = "太棒啦！🎉";
+                mouth.className = "w-4.5 h-3 border-b-2 border-rose-500 rounded-b-full mt-1";
+                indicator.className = "absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-emerald-400";
+                statusText.innerText = "太棒了！🎉";
             } else if (state === 'scared') {
                 eyes.innerHTML = `
-                    <span class="text-xs font-black text-rose-500 leading-none">></span>
-                    <span class="text-xs font-black text-rose-500 leading-none">&lt;</span>
+                    <span class="text-sm font-black text-rose-500 leading-none">></span>
+                    <span class="text-sm font-black text-rose-500 leading-none">&lt;</span>
                 `;
-                mouth.className = "w-3.5 h-1.5 border-t-2 border-rose-500 rounded-t-full mt-2";
-                indicator.className = "absolute top-1 right-1.5 w-2 h-2 rounded-full bg-rose-500 animate-ping";
-                statusText.innerText = "警告！食材告急！⚠️";
+                mouth.className = "w-4 h-2 border-t-2 border-rose-500 rounded-t-full mt-2";
+                indicator.className = "absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
+                statusText.innerText = "食材快到期了！⚠️";
             }
         }
 
@@ -1043,7 +1381,6 @@
                 updateChibiFace('smile');
             };
         }
-
         // BACKGROUND WAKE WORD SERVICE ("冰箱冰箱")
         window.toggleWakeWordService = function(forceVal = null) {
             const toggleVal = forceVal !== null ? forceVal : document.getElementById('settingWakeWord').checked;
@@ -1135,7 +1472,7 @@
             if (appConfig.geminiKey) {
                 try {
                     const apiKey = appConfig.geminiKey;
-                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -1154,7 +1491,7 @@
   "type": "food" | "memo" | "chat",
   "name": "食材名稱或留言主旨 (例如：草莓，若為 chat 則空)",
   "location": "cold" (冷藏) | "freezer" (冷凍) (若為 memo/chat 則空),
-  "days": 食材保鮮天數 (數字，請依常規與使用者口述估計。草莓3天、鮮奶5天、豬肉冷藏3天冷凍30天等。若為 memo/chat 則空),
+  "days": 食材保鮮天數 (數字，請依常規與使用者口述估計。若無口述則回傳0，後續由系統判定。若為 memo/chat 則空),
   "content": "完整留言詳細內容 (memo 時必填；food 時可選填)",
   "reply": "用活潑、親切可愛的冰箱口氣回覆使用者的話，不超過40字。"
 }
@@ -1168,7 +1505,10 @@
                     });
 
                     const data = await response.json();
-                    const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    let textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (textResult.includes("```")) {
+                        textResult = textResult.replace(/```json/gi, "").replace(/```/gi, "").trim();
+                    }
                     const parsed = JSON.parse(textResult);
 
                     executeParsedAction(parsed);
@@ -1183,7 +1523,7 @@
                 type: 'chat',
                 name: '',
                 location: 'cold',
-                days: 3,
+                days: 0,
                 content: '',
                 reply: '收到！'
             };
@@ -1212,36 +1552,33 @@
                 parsed.name = extractedName || "神祕食材";
 
                 // Estimate Days
-                let foundDays = 3;
+                let foundDays = 0;
                 const dayMatch = lowerInput.match(/(\d+)天|(\d+)日/);
                 if (dayMatch) {
                     foundDays = parseInt(dayMatch[1] || dayMatch[2]);
-                } else {
-                    // Smart guesses
-                    if (lowerInput.includes("肉") || lowerInput.includes("魚") || lowerInput.includes("蝦")) {
-                        foundDays = parsed.location === 'freezer' ? 30 : 3;
-                    } else if (lowerInput.includes("鮮奶") || lowerInput.includes("牛奶") || lowerInput.includes("蛋")) {
-                        foundDays = 7;
-                    } else if (lowerInput.includes("菜") || lowerInput.includes("草莓")) {
-                        foundDays = 3;
-                    } else if (lowerInput.includes("水餃") || lowerInput.includes("冰棒")) {
-                        foundDays = 60;
-                        parsed.location = 'freezer';
-                    }
                 }
+                
                 parsed.days = foundDays;
-                parsed.reply = `好的！我已經把「${parsed.name}」放進${parsed.location === 'cold' ? '冷藏' : '冷凍'}，會幫你守護 ${parsed.days} 天喔！`;
+                
+                const finalDays = parsed.days > 0 ? parsed.days : window.getSuggestedPreservationDays(parsed.name, parsed.location);
+                parsed.reply = `好的！我已經把「${parsed.name}」放進${parsed.location === 'cold' ? '冷藏' : '冷凍'}，會幫你守護 ${finalDays} 天喔！`;
             }
 
             executeParsedAction(parsed);
         }
-
         // Translate the parsed JSON action to the DB states
         function executeParsedAction(parsed) {
             if (parsed.type === 'food' && parsed.name) {
                 const now = new Date();
                 const expiryDate = new Date();
-                expiryDate.setDate(now.getDate() + parseInt(parsed.days));
+                
+                // Apply our suggested database / smart category rules if AI returned 0 or no explicit days
+                let days = parseInt(parsed.days);
+                if (!days || days <= 0) {
+                    days = window.getSuggestedPreservationDays(parsed.name, parsed.location || 'cold');
+                }
+                
+                expiryDate.setDate(now.getDate() + days);
 
                 const newFood = {
                     name: parsed.name,
@@ -1252,7 +1589,7 @@
                 };
 
                 saveFoodItem(newFood);
-                showAiReply("🥦 冰冰幫你記好了！", parsed.reply || "沒問題，幫你守護食物新鮮！");
+                showAiReply("🥦 冰冰幫你記好了！", parsed.reply || `沒問題，已經將 ${parsed.name} 放入保存囉！`);
                 updateChibiFace('happy');
                 sfx.playSuccess();
                 switchTab('fridge');
@@ -1288,7 +1625,7 @@
             // Automatically read the response text out loud in selected voice!
             speakText(body);
 
-            // Hide card after 7 seconds
+            // Hide card after 8 seconds
             setTimeout(() => {
                 hideAiReply();
             }, 8000);
@@ -1299,260 +1636,176 @@
             card.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
         };
 
-        // ---智慧收據發票分析功能 (Receipt Scanning)---
-        let currentReceiptBase64 = null;
-        let currentReceiptMime = null;
-        let parsedReceiptItems = [];
-
-        window.openReceiptModal = function() {
-            document.getElementById('receiptModal').classList.remove('hidden');
-            clearReceiptUpload();
-        };
-
-        window.closeReceiptModal = function() {
-            document.getElementById('receiptModal').classList.add('hidden');
-        };
-
-        window.triggerReceiptUpload = function() {
-            document.getElementById('receiptFileInput').click();
-        };
-
-        window.handleReceiptFileSelect = function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            currentReceiptMime = file.type;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                currentReceiptBase64 = e.target.result.split(',')[1]; // 獲得純 Base64 字串
-                
-                // Show preview
-                document.getElementById('receiptPreviewImg').src = e.target.result;
-                document.getElementById('receiptUploadArea').classList.add('hidden');
-                document.getElementById('receiptPreviewContainer').classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
-        };
-
-        window.clearReceiptUpload = function() {
-            currentReceiptBase64 = null;
-            currentReceiptMime = null;
-            parsedReceiptItems = [];
-            document.getElementById('receiptFileInput').value = '';
-            document.getElementById('receiptPreviewImg').src = '';
+        // --- 手動新增食材 (Add Food Modal) 邏輯 ---
+        window.openAddModal = function() {
+            // Pre-fill fields
+            document.getElementById('addFoodName').value = '';
+            document.getElementById('addFoodLocation').value = activeCompartment;
             
-            document.getElementById('receiptUploadArea').classList.remove('hidden');
-            document.getElementById('receiptPreviewContainer').classList.add('hidden');
-            document.getElementById('receiptScannerLoading').classList.add('hidden');
-            document.getElementById('receiptResultsContainer').classList.add('hidden');
+            // Set default buy date to today (YYYY-MM-DD)
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${year}-${month}-${day}`;
+            document.getElementById('addFoodBuyDate').value = todayStr;
+
+            // Compute smart suggested expiry days automatically!
+            const suggestedDays = window.getSuggestedPreservationDays('', activeCompartment);
+            const expiry = new Date();
+            expiry.setDate(today.getDate() + suggestedDays);
+            const expYear = expiry.getFullYear();
+            const expMonth = String(expiry.getMonth() + 1).padStart(2, '0');
+            const expDay = String(expiry.getDate()).padStart(2, '0');
+            document.getElementById('addFoodExpiry').value = `${expYear}-${expMonth}-${expDay}`;
+
+            document.getElementById('addFoodModal').classList.remove('hidden');
         };
 
-        window.analyzeReceiptImage = async function() {
-            if (!currentReceiptBase64) return;
-
-            // UI feedback
-            document.getElementById('receiptPreviewContainer').classList.add('hidden');
-            document.getElementById('receiptScannerLoading').classList.remove('hidden');
-            updateChibiFace('thinking');
-            sfx.playWake();
-
-            const apiKey = appConfig.geminiKey || ""; // Empty string triggers canvas automatic injection!
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            // Define custom instructions for receipt parsing & structured schema extraction
-            const prompt = `
-            辨識這張收據或發票中的所有食材、飲料或食物名稱。
-            對於提取出來的每一項食品，請為它預估：
-            1. 它最適合存放的位置：'cold' (冷藏室) 或 'freezer' (冷凍庫)。
-            2. 適當的建議保鮮保存天數 (days，為整數)。例如：鮮乳5天、高麗菜4天、豬肉冷藏3天冷凍30天。
-            請依據 JSON 陣列結構輸出，不要回傳任何額外說明文字，不要包裹 Markdown \`\`\` 標籤。
-            `;
-
-            const payload = {
-                contents: [{
-                    parts: [
-                        { text: prompt },
-                        {
-                            inlineData: {
-                                mimeType: currentReceiptMime || "image/jpeg",
-                                data: currentReceiptBase64
-                            }
-                        }
-                    ]
-                }],
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "ARRAY",
-                        items: {
-                            type: "OBJECT",
-                            properties: {
-                                name: { type: "STRING", description: "提取的食材/商品乾淨名稱 (例如：鮮奶)" },
-                                location: { type: "STRING", description: "冷藏為 'cold'，冷凍為 'freezer'" },
-                                days: { type: "INTEGER", description: "預估保鮮期天數" }
-                            },
-                            required: ["name", "location", "days"]
-                        }
-                    }
-                }
-            };
-
-            try {
-                // Exponential backoff mechanism for APIs
-                let attempt = 0;
-                let response = null;
-                while (attempt < 3) {
-                    try {
-                        response = await fetch(apiUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-                        if (response.ok) break;
-                    } catch (e) {}
-                    attempt++;
-                    await new Promise(resolve => setTimeout(resolve, attempt * 1500));
-                }
-
-                if (!response || !response.ok) {
-                    throw new Error("AI 解析失败");
-                }
-
-                const result = await response.json();
-                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
-                parsedReceiptItems = JSON.parse(jsonText);
-
-                if (!Array.isArray(parsedReceiptItems) || parsedReceiptItems.length === 0) {
-                    throw new Error("未能找到任何食材明細");
-                }
-
-                renderReceiptResults();
-            } catch (err) {
-                console.error("OCR Failed:", err);
-                showToast("⚠️ 解析失敗或未讀取到食材！");
-                clearReceiptUpload();
-            }
+        window.closeAddModal = function() {
+            document.getElementById('addFoodModal').classList.add('hidden');
         };
 
-        function renderReceiptResults() {
-            document.getElementById('receiptScannerLoading').classList.add('hidden');
-            const container = document.getElementById('receiptResultsContainer');
-            const list = document.getElementById('receiptResultsList');
-            container.classList.remove('hidden');
-            list.innerHTML = '';
+        window.submitNewFoodItem = async function() {
+            const name = document.getElementById('addFoodName').value.trim();
+            const location = document.getElementById('addFoodLocation').value;
+            const buyDateStr = document.getElementById('addFoodBuyDate').value;
+            const expiryStr = document.getElementById('addFoodExpiry').value;
 
-            parsedReceiptItems.forEach((item, index) => {
-                const itemHtml = `
-                    <div class="flex items-center gap-2.5 bg-sky-50/50 border border-sky-100 p-2.5 rounded-xl text-xs relative" id="receiptItem-${index}">
-                        <!-- Selection box -->
-                        <input type="checkbox" checked class="w-4 h-4 rounded border-sky-300 text-sky-600 focus:ring-sky-500 shrink-0 receipt-item-checkbox" data-index="${index}">
-                        
-                        <!-- Name & edit fields -->
-                        <div class="flex-1 grid grid-cols-12 gap-1">
-                            <input type="text" value="${item.name}" class="col-span-5 bg-white border border-slate-200 rounded px-1.5 py-1 font-bold text-slate-800 receipt-item-name" placeholder="名稱">
-                            
-                            <select class="col-span-4 bg-white border border-slate-200 rounded px-1 text-[10px] text-slate-700 receipt-item-loc">
-                                <option value="cold" ${item.location === 'cold' ? 'selected' : ''}>💧 冷藏</option>
-                                <option value="freezer" ${item.location === 'freezer' ? 'selected' : ''}>❄️ 冷凍</option>
-                            </select>
-
-                            <div class="col-span-3 flex items-center bg-white border border-slate-200 rounded px-1">
-                                <input type="number" value="${item.days}" min="1" class="w-8 border-none text-center font-bold text-slate-700 receipt-item-days">
-                                <span class="text-[9px] text-slate-400 shrink-0">天</span>
-                            </div>
-                        </div>
-
-                        <!-- Mini delete icon -->
-                        <button onclick="removeReceiptResultItem(${index})" class="text-rose-400 hover:text-rose-600 transition-colors">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </div>
-                `;
-                list.insertAdjacentHTML('beforeend', itemHtml);
-            });
-
-            updateChibiFace('happy');
-            sfx.playSuccess();
-            speakText(`發票明細掃描成功！為您找到 ${parsedReceiptItems.length} 個食材，您可以確認位置與天數後匯入喔！`);
-        }
-
-        window.removeReceiptResultItem = function(index) {
-            const itemElement = document.getElementById(`receiptItem-${index}`);
-            if (itemElement) {
-                itemElement.remove();
-            }
-        };
-
-        window.toggleSelectAllReceiptItems = function(btn) {
-            const checkboxes = document.querySelectorAll('.receipt-item-checkbox');
-            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-            
-            checkboxes.forEach(cb => {
-                cb.checked = !allChecked;
-            });
-            btn.innerText = allChecked ? "全部勾選" : "全部取消勾選";
-        };
-
-        window.submitReceiptItems = async function() {
-            const listItems = document.getElementById('receiptResultsList').children;
-            if (listItems.length === 0) {
-                showToast("⚠️ 清單中沒有食材可入庫");
+            if (!name || !buyDateStr || !expiryStr) {
+                showToast("⚠️ 請填妥食材名稱、冰入日期與到期日");
                 return;
             }
 
-            let insertCount = 0;
-            const now = new Date();
+            const buyDate = new Date(buyDateStr);
+            const expiryDate = new Date(expiryStr);
 
-            for (let i = 0; i < listItems.length; i++) {
-                const itemEl = listItems[i];
-                const checkbox = itemEl.querySelector('.receipt-item-checkbox');
-                
-                // Only process checked items
-                if (checkbox && checkbox.checked) {
-                    const name = itemEl.querySelector('.receipt-item-name').value.trim();
-                    const location = itemEl.querySelector('.receipt-item-loc').value;
-                    const days = parseInt(itemEl.querySelector('.receipt-item-days').value) || 3;
+            const newFood = {
+                name: name,
+                location: location,
+                buyDate: buyDate.toISOString(),
+                expiryDate: expiryDate.toISOString(),
+                emoji: getEmojiForFood(name)
+            };
 
-                    if (name) {
-                        const expiryDate = new Date();
-                        expiryDate.setDate(now.getDate() + days);
+            await saveFoodItem(newFood);
+            sfx.playSuccess();
+            closeAddModal();
+            setCompartment(location);
+        };
+        // --- 樂齡食材手動修改與安全刪除邏輯 (Edit & Safe confirmation) ---
+        window.openEditModal = function(id) {
+            const food = foods.find(f => f.id === id);
+            if (!food) return;
 
-                        const newFood = {
-                            name: name,
-                            location: location,
-                            buyDate: now.toISOString(),
-                            expiryDate: expiryDate.toISOString(),
-                            emoji: getEmojiForFood(name)
-                        };
+            document.getElementById('editFoodId').value = id;
+            document.getElementById('editFoodName').value = food.name;
+            document.getElementById('editFoodLocation').value = food.location;
+            
+            // Format buyDate
+            const bDate = food.buyDate ? new Date(food.buyDate) : new Date();
+            const bYear = bDate.getFullYear();
+            const bMonth = String(bDate.getMonth() + 1).padStart(2, '0');
+            const bDay = String(bDate.getDate()).padStart(2, '0');
+            document.getElementById('editFoodBuyDate').value = `${bYear}-${bMonth}-${bDay}`;
 
-                        await saveFoodItem(newFood);
-                        insertCount++;
-                    }
-                }
-            }
+            // Format expiryDate to YYYY-MM-DD
+            const expDate = new Date(food.expiryDate);
+            const year = expDate.getFullYear();
+            const month = String(expDate.getMonth() + 1).padStart(2, '0');
+            const day = String(expDate.getDate()).padStart(2, '0');
+            document.getElementById('editFoodExpiry').value = `${year}-${month}-${day}`;
 
-            if (insertCount > 0) {
-                showToast(`🎉 成功添加 ${insertCount} 個食材到冰箱！`);
-                sfx.playSuccess();
-                closeReceiptModal();
-                updateChibiFace('happy');
-                speakText(`好耶！成功幫您添購了 ${insertCount} 個食材入庫，我會努力守護它們的新鮮喔！`);
-                switchTab('fridge');
-            } else {
-                showToast("⚠️ 未勾選任何食材");
-            }
+            document.getElementById('editFoodModal').classList.remove('hidden');
         };
 
+        window.closeEditModal = function() {
+            document.getElementById('editFoodModal').classList.add('hidden');
+        };
 
-        // Direct input Form Submissions
+        window.saveFoodEdit = async function() {
+            const id = document.getElementById('editFoodId').value;
+            const newName = document.getElementById('editFoodName').value.trim();
+            const newBuyDateStr = document.getElementById('editFoodBuyDate').value;
+            const newExpiryStr = document.getElementById('editFoodExpiry').value;
+            const newLocation = document.getElementById('editFoodLocation').value;
+
+            if (!newName || !newBuyDateStr || !newExpiryStr) {
+                showToast("⚠️ 請填妥所有欄位資料");
+                return;
+            }
+
+            const parsedBuyDate = new Date(newBuyDateStr);
+            const parsedExpiry = new Date(newExpiryStr);
+
+            if (db && user) {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
+                const foodDoc = doc(db, 'artifacts', appId, 'public', 'data', 'foods', id);
+                await updateDoc(foodDoc, {
+                    name: newName,
+                    buyDate: parsedBuyDate.toISOString(),
+                    expiryDate: parsedExpiry.toISOString(),
+                    location: newLocation,
+                    emoji: getEmojiForFood(newName)
+                });
+            } else {
+                foods = foods.map(f => {
+                    if (f.id === id) {
+                        return {
+                            ...f,
+                            name: newName,
+                            buyDate: parsedBuyDate.toISOString(),
+                            expiryDate: parsedExpiry.toISOString(),
+                            location: newLocation,
+                            emoji: getEmojiForFood(newName)
+                        };
+                    }
+                    return f;
+                });
+                localStorage.setItem('bingbing_foods', JSON.stringify(foods));
+                renderApp();
+            }
+
+            showToast("✏️ 食材修改成功！");
+            sfx.playSuccess();
+            closeEditModal();
+        };
+
+        // Custom Confirm box: Safe double check before deleting eaten items
+        window.requestEatFoodItem = function(id, name) {
+            document.getElementById('eatConfirmId').value = id;
+            document.getElementById('eatConfirmTitle').innerText = `這項食材吃完了嗎？`;
+            document.getElementById('eatConfirmText').innerText = `您即將把「${name}」從冰箱列表中移除。`;
+            
+            document.getElementById('eatConfirmModal').classList.remove('hidden');
+            sfx.playWarning(); // alert tone
+        };
+
+        window.closeEatConfirmModal = function() {
+            document.getElementById('eatConfirmModal').classList.add('hidden');
+        };
+
+        window.confirmEatFoodItem = function() {
+            const id = document.getElementById('eatConfirmId').value;
+            if (id) {
+                deleteFoodItem(id);
+            }
+            closeEatConfirmModal();
+        };
+
+        // Delete memo
+        window.removeMemo = function(id) {
+            deleteMemoItem(id);
+        };
+        // Direct input Form Submissions (Quick Add in Settings Page)
         window.submitManualItem = function() {
             const name = document.getElementById('manualName').value.trim();
             const location = document.getElementById('manualLocation').value;
-            const days = parseInt(document.getElementById('manualDays').value);
+            const days = parseInt(document.getElementById('manualDays').value) || 5;
             const type = document.getElementById('manualType').value;
 
             if (!name) {
-                showToast("⚠️ 請輸入內容！");
+                showToast("⚠️ 請輸入名稱！");
                 return;
             }
 
@@ -1586,16 +1839,6 @@
             sfx.playSuccess();
         };
 
-        // User clicked eaten
-        window.eatFoodItem = function(id) {
-            deleteFoodItem(id);
-        };
-
-        // Delete memo
-        window.removeMemo = function(id) {
-            deleteMemoItem(id);
-        };
-
         // Tab Navigation switching
         window.switchTab = function(tabName) {
             activeTab = tabName;
@@ -1603,17 +1846,25 @@
             document.getElementById('page-memos').classList.add('hidden');
             document.getElementById('page-settings').classList.add('hidden');
 
-            document.getElementById('btn-tab-fridge').className = "flex flex-col items-center gap-1 text-slate-400 hover:text-sky-500 font-medium";
-            document.getElementById('btn-tab-memos').className = "flex flex-col items-center gap-1 text-slate-400 hover:text-sky-500 font-medium";
+            document.getElementById('btn-tab-fridge').className = "flex flex-col items-center gap-1.5 text-slate-400 hover:text-sky-500 font-bold";
+            document.getElementById('btn-tab-memos').className = "flex flex-col items-center gap-1.5 text-slate-400 hover:text-sky-500 font-bold";
+
+            const settingsBtn = document.getElementById('btn-tab-settings');
+            if (settingsBtn) {
+                settingsBtn.className = "flex flex-col items-center gap-1.5 text-slate-400 hover:text-sky-500 font-bold";
+            }
 
             if (tabName === 'fridge') {
                 document.getElementById('page-fridge').classList.remove('hidden');
-                document.getElementById('btn-tab-fridge').className = "flex flex-col items-center gap-1 text-sky-500 font-bold";
+                document.getElementById('btn-tab-fridge').className = "flex flex-col items-center gap-1.5 text-sky-500 font-black";
             } else if (tabName === 'memos') {
                 document.getElementById('page-memos').classList.remove('hidden');
-                document.getElementById('btn-tab-memos').className = "flex flex-col items-center gap-1 text-sky-500 font-bold";
+                document.getElementById('btn-tab-memos').className = "flex flex-col items-center gap-1.5 text-sky-500 font-black";
             } else if (tabName === 'settings') {
                 document.getElementById('page-settings').classList.remove('hidden');
+                if (settingsBtn) {
+                    settingsBtn.className = "flex flex-col items-center gap-1.5 text-sky-500 font-black";
+                }
             }
         };
 
@@ -1625,12 +1876,12 @@
             const shelfTitle = document.getElementById('shelfTitle');
 
             if (compartment === 'cold') {
-                tabCold.className = "py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all bg-white text-sky-800 shadow-sm";
-                tabFreezer.className = "py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all text-sky-600 hover:text-sky-800";
+                tabCold.className = "py-3 px-5 rounded-xl font-black text-base flex items-center justify-center gap-2 transition-all bg-white text-sky-900 shadow";
+                tabFreezer.className = "py-3 px-5 rounded-xl font-black text-base flex items-center justify-center gap-2 transition-all text-sky-700 hover:text-sky-900";
                 shelfTitle.innerText = "💧 冷藏室食物列表";
             } else {
-                tabFreezer.className = "py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all bg-white text-sky-800 shadow-sm";
-                tabCold.className = "py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all text-sky-600 hover:text-sky-800";
+                tabFreezer.className = "py-3 px-5 rounded-xl font-black text-base flex items-center justify-center gap-2 transition-all bg-white text-sky-900 shadow";
+                tabCold.className = "py-3 px-5 rounded-xl font-black text-base flex items-center justify-center gap-2 transition-all text-sky-700 hover:text-sky-900";
                 shelfTitle.innerText = "❄️ 冷凍庫食物列表";
             }
             renderApp();
@@ -1640,7 +1891,7 @@
         function getEmojiForFood(name) {
             const low = name.toLowerCase();
             if (low.includes("牛") || low.includes("豬") || low.includes("肉") || low.includes("排")) return "🥩";
-            if (low.includes("魚") || low.includes("蝦") || low.includes("海鮮")) return "🐟";
+            if (low.includes("魚") || low.includes("蝦") || low.includes("海鮮") || low.includes("鮭")) return "🐟";
             if (low.includes("奶") || low.includes("乳") || low.includes("優格")) return "🥛";
             if (low.includes("蛋")) return "🥚";
             if (low.includes("草莓") || low.includes("莓")) return "🍓";
@@ -1672,7 +1923,7 @@
         window.saveApiKey = function() {
             appConfig.geminiKey = document.getElementById('geminiApiKey').value.trim();
             localStorage.setItem('bingbing_config', JSON.stringify(appConfig));
-            showToast("Gemini 密鑰已安全保存在本地🔑");
+            showToast("Gemini 金鑰已安全保存在本地🔑");
         };
 
         // Custom cute toast notification
@@ -1683,7 +1934,7 @@
             toast.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
-            }, 2500);
+            }, 3000);
         }
 
         // Shared Modal controls
@@ -1695,29 +1946,14 @@
             document.getElementById('shareModal').classList.add('hidden');
         };
 
-        // Expose settings view via header icons
-        const originalSwitchTab = window.switchTab;
-        window.switchTab = function(tabName) {
-            originalSwitchTab(tabName);
-            // Sync setting icon status
-            const settingsBtn = document.getElementById('btn-tab-settings');
-            if (settingsBtn) {
-                if (tabName === 'settings') {
-                    settingsBtn.className = "flex flex-col items-center gap-1 text-sky-500 font-bold";
-                } else {
-                    settingsBtn.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-sky-500 font-medium";
-                }
-            }
-        };
-
         // Inject Settings tab button to bottom bar if we want it accessible
         const bottomBar = document.querySelector('.absolute.bottom-0.left-0');
         const settingsTabHtml = `
-            <button onclick="switchTab('settings')" id="btn-tab-settings" class="flex flex-col items-center gap-1 text-slate-400 hover:text-sky-500 font-medium">
-                <div class="w-9 h-9 rounded-full bg-slate-50 flex items-center justify-center text-base">
+            <button onclick="switchTab('settings')" id="btn-tab-settings" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-sky-500 font-bold">
+                <div class="w-11 h-11 rounded-full bg-slate-50 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-gear"></i>
                 </div>
-                <span class="text-[10px]">系統設定</span>
+                <span class="text-xs">系統設定</span>
             </button>
         `;
         bottomBar.appendChild(document.createRange().createContextualFragment(settingsTabHtml));
