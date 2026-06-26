@@ -172,7 +172,7 @@
             font-weight: 900 !important;
         }
 
-        /* 系統圖示 (Icon) 全部放大 1.4 倍 */
+        /* 系統圖示 (Icon) 全部放大 1.4倍 */
         body.senior-mode i,
         body.senior-mode .fa-solid,
         body.senior-mode .fa-regular {
@@ -220,7 +220,12 @@
                     <i class="fa-solid fa-kitchen-set"></i>
                 </div>
                 <div>
-                    <h1 class="font-black text-sky-950 text-lg leading-tight">冰冰助手</h1>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-black text-sky-950 text-lg leading-tight" id="fridgeDisplayName">冰冰助手</h1>
+                        <button onclick="openRenameModal()" class="text-xs text-sky-500 hover:text-sky-700" title="修改冰箱空間名稱">
+                            <i class="fa-solid fa-pen text-[11px]"></i>
+                        </button>
+                    </div>
                     <span class="text-xs text-sky-500 font-extrabold uppercase tracking-wider" id="syncStatus">本地離線模式</span>
                 </div>
             </div>
@@ -500,8 +505,8 @@
                 <div class="space-y-1.5">
                     <label class="text-sm font-black text-slate-700 block">保存位置</label>
                     <select id="addFoodLocation" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
-                        <option value="cold">💧 冷藏室</option>
-                        <option value="freezer">❄️ 冷凍庫</option>
+                        <option value="cold">💧 一般冷藏室</option>
+                        <option value="freezer">❄️ 快速冷凍庫</option>
                     </select>
                 </div>
                 <div class="space-y-1.5">
@@ -538,8 +543,8 @@
                 <div class="space-y-1.5">
                     <label class="text-sm font-black text-slate-700 block">保存位置</label>
                     <select id="editFoodLocation" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
-                        <option value="cold">💧 冷藏室</option>
-                        <option value="freezer">❄️ 冷凍庫</option>
+                        <option value="cold">💧 一般冷藏室</option>
+                        <option value="freezer">❄️ 快速冷凍庫</option>
                     </select>
                 </div>
                 <div class="space-y-1.5">
@@ -557,6 +562,29 @@
                 </button>
                 <button onclick="saveFoodEdit()" class="flex-1 bg-sky-500 text-white font-black py-3 rounded-xl text-sm hover:bg-sky-600 shadow-md transition-all">
                     儲存修改
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RENAME FRIDGE MODAL -->
+    <div id="renameFridgeModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl flex flex-col space-y-4 border border-sky-100 max-h-[90vh] overflow-y-auto no-scrollbar">
+            <h4 class="font-black text-sky-950 text-xl flex items-center gap-2">
+                <i class="fa-solid fa-pen text-sky-500"></i> 修改冰箱空間暱稱
+            </h4>
+            <div class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="text-sm font-black text-slate-700 block">新冰箱暱稱</label>
+                    <input type="text" id="newFridgeNickname" placeholder="例如：阿公的健康冰箱" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeRenameModal()" class="flex-1 border border-slate-300 text-slate-600 font-bold py-3 rounded-xl text-sm hover:bg-slate-50 transition-all">
+                    取消
+                </button>
+                <button onclick="submitFridgeRename()" class="flex-1 bg-sky-500 text-white font-black py-3 rounded-xl text-sm hover:bg-sky-600 shadow-md transition-all">
+                    確認更改
                 </button>
             </div>
         </div>
@@ -672,6 +700,42 @@
         let activeCompartment = 'cold'; // cold or freezer
         let activeTab = 'fridge'; // fridge, memos, settings
         let isSeniorMode = false; // Accessibility Toggle State
+
+        let fridgeId = "";
+        let fridgeNickname = "我的智慧冰箱";
+
+        function initFridgeRouting() {
+            const urlParams = new URLSearchParams(window.location.search);
+            fridgeId = urlParams.get('fridge');
+            
+            if (!fridgeId) {
+                // 產生一個好記且可愛的預設家庭冰箱名稱
+                const prefixes = ["幸福", "美味", "溫馨", "淘氣", "活力", "健康", "愛心", "歡樂", "元氣", "旺旺", "平安"];
+                const suffixes = ["小廚房", "吃貨冰箱", "愛心冰箱", "美食基地", "大胃王"];
+                const randomNum = Math.floor(1000 + Math.random() * 9000);
+                
+                const randomPrefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+                const randomSuffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+                fridgeId = `${randomPrefix}${randomSuffix}-${randomNum}`;
+                
+                // 重新導向 URL 帶入參數，保留在網址列中 (加入 try...catch 與 Blob 安全防護機制)
+                try {
+                    if (window.location.protocol && !window.location.protocol.startsWith('blob')) {
+                        const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?fridge=' + encodeURIComponent(fridgeId);
+                        window.history.replaceState({ path: newUrl }, '', newUrl);
+                    }
+                } catch (e) {
+                    console.warn("無法更新瀏覽器網址列 (因沙盒或 Blob 安全性限制):", e);
+                }
+            }
+            
+            // 初始化暱稱
+            fridgeNickname = localStorage.getItem(`bingbing_nickname_${fridgeId}`) || fridgeId;
+            document.getElementById('fridgeDisplayName').innerText = fridgeNickname;
+        }
+
+        // 執行路由初始化
+        initFridgeRouting();
 
         // ==========================================
         // 🥦 食材保存天數預設資料庫與智慧判斷規則
@@ -820,8 +884,17 @@
             }
             applySeniorModeUI();
 
-            // Setup QR Code image link
-            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&color=0284c7&data=${encodeURIComponent(window.location.href)}`;
+            // Setup QR Code image link (此處進行 Blob 協議檢查與安全轉換)
+            let shareUrl = window.location.href;
+            try {
+                if (shareUrl.startsWith('blob:')) {
+                    // 如果是在 Iframe/Blob 中運行，使用安全可加載的 origin URL 進行替代
+                    shareUrl = window.location.origin + '?fridge=' + encodeURIComponent(fridgeId);
+                }
+            } catch (e) {
+                console.warn("無法修正 Blob 分享連結:", e);
+            }
+            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&color=0284c7&data=${encodeURIComponent(shareUrl)}`;
 
             // Init Firebase Cloud Sync if details are present, otherwise fallback gracefully
             try {
@@ -921,8 +994,18 @@
         }
         // Setup real-time Firestore listeners
         function setupFirestoreListeners(appId) {
-            // Foods stream
-            const foodCol = collection(db, 'artifacts', appId, 'public', 'data', 'foods');
+            // 監聽暱稱設定 (依據 fridgeId 隔離)
+            const nameDoc = doc(db, 'artifacts', appId, 'public', 'data', 'fridges', fridgeId);
+            onSnapshot(nameDoc, (docSnap) => {
+                if (docSnap.exists() && docSnap.data().nickname) {
+                    fridgeNickname = docSnap.data().nickname;
+                    document.getElementById('fridgeDisplayName').innerText = fridgeNickname;
+                    localStorage.setItem(`bingbing_nickname_${fridgeId}`, fridgeNickname);
+                }
+            });
+
+            // Foods stream (依據 fridgeId 隔離)
+            const foodCol = collection(db, 'artifacts', appId, 'public', 'data', 'fridges', fridgeId, 'foods');
             onSnapshot(foodCol, (snapshot) => {
                 foods = [];
                 snapshot.forEach(doc => {
@@ -931,8 +1014,8 @@
                 renderApp();
             }, (error) => console.error("Food listener error:", error));
 
-            // Memos stream
-            const memoCol = collection(db, 'artifacts', appId, 'public', 'data', 'memos');
+            // Memos stream (依據 fridgeId 隔離)
+            const memoCol = collection(db, 'artifacts', appId, 'public', 'data', 'fridges', fridgeId, 'memos');
             onSnapshot(memoCol, (snapshot) => {
                 memos = [];
                 snapshot.forEach(doc => {
@@ -944,8 +1027,8 @@
 
         // Local Storage Helpers
         function loadLocalData() {
-            const localFoods = localStorage.getItem('bingbing_foods');
-            const localMemos = localStorage.getItem('bingbing_memos');
+            const localFoods = localStorage.getItem(`bingbing_foods_${fridgeId}`);
+            const localMemos = localStorage.getItem(`bingbing_memos_${fridgeId}`);
             foods = localFoods ? JSON.parse(localFoods) : [];
             memos = localMemos ? JSON.parse(localMemos) : [];
             renderApp();
@@ -955,11 +1038,11 @@
         async function saveFoodItem(item) {
             if (db && user) {
                 const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'foods'), item);
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'fridges', fridgeId, 'foods'), item);
             } else {
                 item.id = 'local_' + Date.now();
                 foods.push(item);
-                localStorage.setItem('bingbing_foods', JSON.stringify(foods));
+                localStorage.setItem(`bingbing_foods_${fridgeId}`, JSON.stringify(foods));
                 renderApp();
             }
             showToast(`已新增食材「${item.name}」`);
@@ -968,10 +1051,10 @@
         async function deleteFoodItem(id) {
             if (db && user) {
                 const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'foods', id));
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fridges', fridgeId, 'foods', id));
             } else {
                 foods = foods.filter(f => f.id !== id);
-                localStorage.setItem('bingbing_foods', JSON.stringify(foods));
+                localStorage.setItem(`bingbing_foods_${fridgeId}`, JSON.stringify(foods));
                 renderApp();
             }
             showToast("食材已消滅！✨");
@@ -980,11 +1063,11 @@
         async function saveMemoItem(memo) {
             if (db && user) {
                 const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'memos'), memo);
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'fridges', fridgeId, 'memos'), memo);
             } else {
                 memo.id = 'local_memo_' + Date.now();
                 memos.push(memo);
-                localStorage.setItem('bingbing_memos', JSON.stringify(memos));
+                localStorage.setItem(`bingbing_memos_${fridgeId}`, JSON.stringify(memos));
                 renderMemos();
             }
             showToast("成功留言！📌");
@@ -993,10 +1076,10 @@
         async function deleteMemoItem(id) {
             if (db && user) {
                 const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'memos', id));
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fridges', fridgeId, 'memos', id));
             } else {
                 memos = memos.filter(m => m.id !== id);
-                localStorage.setItem('bingbing_memos', JSON.stringify(memos));
+                localStorage.setItem(`bingbing_memos_${fridgeId}`, JSON.stringify(memos));
                 renderMemos();
             }
             showToast("留言已撤除！");
@@ -1740,7 +1823,7 @@
 
             if (db && user) {
                 const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
-                const foodDoc = doc(db, 'artifacts', appId, 'public', 'data', 'foods', id);
+                const foodDoc = doc(db, 'artifacts', appId, 'public', 'data', 'fridges', fridgeId, 'foods', id);
                 await updateDoc(foodDoc, {
                     name: newName,
                     buyDate: parsedBuyDate.toISOString(),
@@ -1762,7 +1845,7 @@
                     }
                     return f;
                 });
-                localStorage.setItem('bingbing_foods', JSON.stringify(foods));
+                localStorage.setItem(`bingbing_foods_${fridgeId}`, JSON.stringify(foods));
                 renderApp();
             }
 
@@ -1797,6 +1880,45 @@
         window.removeMemo = function(id) {
             deleteMemoItem(id);
         };
+
+        // ==========================================
+        // ✍️ 冰箱重新命名功能 (彈跳視窗)
+        // ==========================================
+        window.openRenameModal = function() {
+            document.getElementById('newFridgeNickname').value = fridgeNickname;
+            document.getElementById('renameFridgeModal').classList.remove('hidden');
+        };
+
+        window.closeRenameModal = function() {
+            document.getElementById('renameFridgeModal').classList.add('hidden');
+        };
+
+        window.submitFridgeRename = async function() {
+            const newName = document.getElementById('newFridgeNickname').value.trim();
+            if (!newName) {
+                showToast("⚠️ 請輸入冰箱暱稱");
+                return;
+            }
+
+            fridgeNickname = newName;
+            document.getElementById('fridgeDisplayName').innerText = fridgeNickname;
+            localStorage.setItem(`bingbing_nickname_${fridgeId}`, fridgeNickname);
+
+            if (db && user) {
+                try {
+                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
+                    const nameDoc = doc(db, 'artifacts', appId, 'public', 'data', 'fridges', fridgeId);
+                    await setDoc(nameDoc, { nickname: fridgeNickname }, { merge: true });
+                } catch(e) {
+                    console.error("無法同步暱稱至雲端:", e);
+                }
+            }
+
+            showToast("✏️ 冰箱重新命名成功！");
+            sfx.playSuccess();
+            closeRenameModal();
+        };
+
         // Direct input Form Submissions (Quick Add in Settings Page)
         window.submitManualItem = function() {
             const name = document.getElementById('manualName').value.trim();
