@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冰冰助手 - 智慧語音冰箱食材管理</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fridge: {
+                            light: '#E0F2FE',
+                            primary: '#0284C7',
+                            dark: '#0369A1',
+                            accent: '#F43F5E',
+                            bg: '#F0F9FF',
+                            panel: '#FFFFFF',
+                            green: '#10B981',
+                            yellow: '#F59E0B'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-blue': '0 0 15px rgba(14, 165, 233, 0.4)',
+                        'neon-red': '0 0 15px rgba(244, 63, 94, 0.6)',
+                        'neon-green': '0 0 15px rgba(16, 185, 129, 0.6)',
+                        'neon-yellow': '0 0 15px rgba(245, 158, 11, 0.6)'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            background-color: #F0F9FF;
+        }
+        /* Custom animations */
+        @keyframes breath {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+        .animate-breath {
+            animation: breath 3s ease-in-out infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(14, 165, 233, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 2s infinite;
+        }
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        .animate-blink {
+            animation: blink 4s infinite;
+        }
+        /* Hide scrollbar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col max-w-md mx-auto relative shadow-2xl bg-slate-50 overflow-hidden">
+
+    <!-- Top Glow Header -->
+    <div id="glowBorder" class="absolute top-0 left-0 w-full h-1.5 bg-sky-400 shadow-neon-blue transition-all duration-500 z-50"></div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden pb-20">
+        
+        <!-- HEADER / CHIBI MASCOT PANEL -->
+        <header class="bg-gradient-to-b from-sky-100 to-white pt-4 pb-3 px-4 border-b border-sky-100 flex items-center justify-between z-10">
+            <!-- Left Info -->
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-full bg-sky-500 flex items-center justify-center text-white text-lg shadow-lg">
+                    <i class="fa-solid fa-kitchen-set"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sky-800 text-base leading-none">冰冰助手</h1>
+                    <span class="text-[10px] text-sky-500 font-semibold uppercase tracking-wider" id="syncStatus">本地離線模式</span>
+                </div>
+            </div>
+
+            <!-- Chibi Face Mascot Container -->
+            <div id="mascotContainer" class="flex flex-col items-center cursor-pointer" onclick="triggerMascotGreet()">
+                <div class="w-14 h-12 bg-white border-2 border-sky-400 rounded-2xl flex flex-col justify-center items-center shadow-md relative overflow-hidden transition-all duration-300">
+                    <!-- LED light indicator -->
+                    <div id="ledIndicator" class="absolute top-1 right-1.5 w-2 h-2 rounded-full bg-sky-400 animate-pulse"></div>
+                    <!-- Chibi Eyes -->
+                    <div class="flex gap-2.5" id="chibiEyes">
+                        <div class="w-2.5 h-2.5 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
+                        <div class="w-2.5 h-2.5 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
+                    </div>
+                    <!-- Chibi Mouth -->
+                    <div class="w-3.5 h-1.5 border-b-2 border-sky-800 rounded-b-full mt-1 transition-all duration-300" id="chibiMouth"></div>
+                </div>
+                <span class="text-[9px] text-sky-600 mt-1" id="mascotStatusText">睡夢中... 💤</span>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex gap-1.5">
+                <!-- Receipt Scan Button -->
+                <button onclick="openReceiptModal()" class="w-9 h-9 rounded-full bg-amber-50 text-amber-600 border border-amber-100 hover:bg-amber-100 flex items-center justify-center text-sm transition-all shadow-sm" title="智慧收據掃描">
+                    <i class="fa-solid fa-receipt"></i>
+                </button>
+                <!-- QR Link -->
+                <button onclick="openShareModal()" class="w-9 h-9 rounded-full bg-sky-50 text-sky-600 border border-sky-100 hover:bg-sky-100 flex items-center justify-center text-sm transition-all shadow-sm" title="分享冰箱 QR Code">
+                    <i class="fa-solid fa-qrcode"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- SUB-HEADER ALERT STRIP -->
+        <div id="ambientWarningBar" class="hidden bg-rose-50 border-b border-rose-100 px-4 py-2 flex items-center justify-between text-xs text-rose-700 animate-pulse transition-all duration-500">
+            <span class="flex items-center gap-1.5 font-medium">
+                <i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm"></i>
+                <span id="warningMsgText">警告！冰箱內有過期食材！</span>
+            </span>
+            <button onclick="speakExpirationWarning()" class="bg-rose-500 text-white px-2 py-0.5 rounded-full hover:bg-rose-600">
+                <i class="fa-solid fa-volume-high"></i> 播報
+            </button>
+        </div>
+
+        <!-- APP PAGES / TAB CONTENTS -->
+        <main class="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
+            
+            <!-- VIEW 1: HOME (FRIDGE VIEW) -->
+            <section id="page-fridge" class="space-y-4">
+                <!-- Compartment Tabs -->
+                <div class="grid grid-cols-2 gap-2 bg-sky-100/60 p-1 rounded-xl">
+                    <button onclick="setCompartment('cold')" id="tab-cold" class="py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all bg-white text-sky-800 shadow-sm">
+                        <i class="fa-solid fa-droplet text-sky-500"></i>
+                        <span>冷藏室</span>
+                        <span id="coldCount" class="bg-sky-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="setCompartment('freezer')" id="tab-freezer" class="py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all text-sky-600 hover:text-sky-800">
+                        <i class="fa-solid fa-snowflake text-sky-400"></i>
+                        <span>冷凍庫</span>
+                        <span id="freezerCount" class="bg-sky-400 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+
+                <!-- Food Shelf Area -->
+                <div class="bg-white border border-sky-100 rounded-3xl p-4 shadow-sm min-h-[300px] flex flex-col justify-between relative overflow-hidden">
+                    
+                    <!-- Decorative Fridge Shelves (Background style) -->
+                    <div class="absolute inset-x-0 top-1/3 border-b-2 border-dashed border-sky-100/50 pointer-events-none"></div>
+                    <div class="absolute inset-x-0 top-2/3 border-b-2 border-dashed border-sky-100/50 pointer-events-none"></div>
+
+                    <!-- Shelf Header / Info -->
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-50 mb-4 z-10">
+                        <span id="shelfTitle" class="text-xs font-bold text-sky-800 tracking-wide uppercase">💧 冷藏室食物列表</span>
+                        <div class="flex gap-1">
+                            <span class="text-[10px] bg-emerald-50 text-emerald-600 border border-emerald-100 px-1.5 py-0.5 rounded-md font-medium">安全</span>
+                            <span class="text-[10px] bg-amber-50 text-amber-600 border border-amber-100 px-1.5 py-0.5 rounded-md font-medium">快過期</span>
+                            <span class="text-[10px] bg-rose-50 text-rose-600 border border-rose-100 px-1.5 py-0.5 rounded-md font-medium">已過期</span>
+                        </div>
+                    </div>
+
+                    <!-- Food Items Grid -->
+                    <div id="foodGrid" class="grid grid-cols-2 gap-3 z-10 flex-1 content-start">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyShelfState" class="flex flex-col items-center justify-center py-12 text-center flex-1 z-0">
+                        <img src="https://img.icons8.com/cute-clipart/128/null/empty-box.png" class="w-16 h-16 opacity-40 mb-3" alt="Empty">
+                        <p class="text-xs text-slate-400 font-medium">空空如也... 放進食物後，<br>按下下方「麥克風」或說「冰箱冰箱」來記錄吧！</p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- VIEW 2: MEMO BOARD (FAMILY INTERACTION) -->
+            <section id="page-memos" class="space-y-4 hidden">
+                <!-- Memo Board Intro -->
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm flex items-start gap-3">
+                    <span class="text-2xl">📌</span>
+                    <div>
+                        <h3 class="font-bold text-amber-800 text-sm">家人語音留言板</h3>
+                        <p class="text-xs text-amber-700/80 mt-0.5">可以在這裡錄下「做菜小提醒」或給家人的悄悄話，大家打開冰箱時會自動聽到喔！</p>
+                    </div>
+                </div>
+
+                <!-- Messages container -->
+                <div id="memoContainer" class="grid grid-cols-1 gap-3">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- Empty Memos -->
+                <div id="emptyMemoState" class="flex flex-col items-center justify-center py-12 text-center bg-white border border-dashed border-amber-200 rounded-3xl">
+                    <i class="fa-regular fa-envelope-open text-amber-300 text-3xl mb-2"></i>
+                    <p class="text-xs text-slate-400 font-medium">目前還沒有給家人的留言喔！</p>
+                </div>
+            </section>
+
+            <!-- VIEW 3: SETTINGS -->
+            <section id="page-settings" class="space-y-4 hidden">
+                <!-- User Voice & Interaction Config -->
+                <div class="bg-white border border-sky-100 rounded-2xl p-4 shadow-sm space-y-4">
+                    <h3 class="font-bold text-sky-800 text-sm flex items-center gap-2 border-b border-slate-50 pb-2">
+                        <i class="fa-solid fa-sliders text-sky-500"></i> 冰箱功能設定
+                    </h3>
+                    
+                    <!-- Language Selection -->
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-600 block">🗣️ 提醒與播報語言</label>
+                        <select id="settingLanguage" onchange="saveSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                            <option value="zh-TW">國語 (繁體中文)</option>
+                            <option value="zh-HK">廣東話 (Cantonese)</option>
+                            <option value="en-US">English (英文)</option>
+                        </select>
+                    </div>
+
+                    <!-- Voice Character selection -->
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-600 block">🤖 冰箱語音角色</label>
+                        <select id="settingVoice" onchange="saveSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                            <option value="squirrel">🐿️ 可愛小松鼠 (高音活潑)</option>
+                            <option value="robot">🤖 科技智能機器人 (低沉扁平)</option>
+                            <option value="mom">👩 暖心媽媽 (親切溫柔)</option>
+                            <option value="grandpa">👴 親切老爺爺 (慢速和藹)</option>
+                        </select>
+                    </div>
+
+                    <!-- Continuous wake word "冰箱冰箱" -->
+                    <div class="flex items-center justify-between py-1 border-t border-slate-50 pt-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-600 block">🎙️ 語音喚醒「冰箱冰箱」</span>
+                            <span class="text-[10px] text-slate-400">啟動後會背景聆聽，說「冰箱冰箱」可喚醒</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="settingWakeWord" onchange="toggleWakeWordService()" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Manual Food Inserter Form (Fallback for no voice) -->
+                <div class="bg-white border border-sky-100 rounded-2xl p-4 shadow-sm space-y-3">
+                    <h3 class="font-bold text-sky-800 text-sm flex items-center gap-2 border-b border-slate-50 pb-2">
+                        <i class="fa-solid fa-keyboard text-sky-500"></i> 手動快速新增
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-bold text-slate-500">食材名稱</label>
+                            <input type="text" id="manualName" placeholder="例如：鮮奶" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-bold text-slate-500">保存位置</label>
+                            <select id="manualLocation" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none">
+                                <option value="cold">冷藏室</option>
+                                <option value="freezer">冷凍庫</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-bold text-slate-500">可放天數</label>
+                            <input type="number" id="manualDays" value="3" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-bold text-slate-500">紀錄分類</label>
+                            <select id="manualType" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none">
+                                <option value="food">🥦 食物提醒</option>
+                                <option value="memo">📌 留言板備忘</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="submitManualItem()" class="w-full bg-sky-500 text-white font-bold text-xs py-2 rounded-xl shadow-md hover:bg-sky-600 transition-all flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-plus"></i> 確認新增食材
+                    </button>
+                </div>
+
+                <!-- API Key Configuration for Gemini -->
+                <div class="bg-sky-50/50 border border-sky-100 rounded-2xl p-4 shadow-sm space-y-2">
+                    <h3 class="font-bold text-sky-800 text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-brain text-sky-500"></i> AI 語音理解與視覺設定
+                    </h3>
+                    <p class="text-[10px] text-slate-500">設定 API 金鑰可使用您專屬的頻寬，留空時系統會使用內建 AI 智慧通道進行發票與語音處理。</p>
+                    <div class="flex gap-2">
+                        <input type="password" id="geminiApiKey" placeholder="填入 Gemini API Key (可選)" class="flex-1 bg-white border border-sky-100 rounded-xl px-3 py-1.5 text-xs focus:outline-none">
+                        <button onclick="saveApiKey()" class="bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm">
+                            儲存
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- FLOATING BOTTOM CONTROLS (MIC & MAIN TRIGGER) -->
+        <div class="absolute bottom-0 left-0 w-full bg-white border-t border-sky-50 px-6 py-4 flex justify-between items-center z-40 shadow-[0_-5px_15px_rgba(0,0,0,0.02)]">
+            
+            <!-- Food List Tab -->
+            <button onclick="switchTab('fridge')" id="btn-tab-fridge" class="flex flex-col items-center gap-1 text-sky-500 font-bold">
+                <div class="w-9 h-9 rounded-full bg-sky-50 flex items-center justify-center text-base">
+                    <i class="fa-solid fa-bowl-food"></i>
+                </div>
+                <span class="text-[10px]">我的食材</span>
+            </button>
+
+            <!-- Large Microphone Wave Controller -->
+            <div class="relative -mt-8 flex flex-col items-center">
+                <!-- Glowing Outer Rings -->
+                <div id="micRing" class="absolute inset-0 w-16 h-16 rounded-full bg-sky-400 opacity-25 scale-110 hidden"></div>
+                <button id="micBtn" onclick="toggleSpeechRecording()" class="w-16 h-16 rounded-full bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center text-2xl shadow-lg relative z-10 transition-all duration-300">
+                    <i class="fa-solid fa-microphone" id="micIcon"></i>
+                </button>
+                <span class="text-[10px] text-slate-500 font-semibold mt-1" id="micSubtext">點擊錄音</span>
+            </div>
+
+            <!-- Memo Wall Tab -->
+            <button onclick="switchTab('memos')" id="btn-tab-memos" class="flex flex-col items-center gap-1 text-slate-400 hover:text-sky-500 font-medium">
+                <div class="w-9 h-9 rounded-full bg-slate-50 flex items-center justify-center text-base">
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+                <span class="text-[10px]">留言板</span>
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- VOICE RECORDING DIALOG MODAL -->
+    <div id="voiceModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-6 shadow-2xl flex flex-col items-center space-y-4 border border-sky-100">
+            <!-- Animated Soundwaves -->
+            <div class="flex items-center justify-center gap-1 h-12 w-full" id="waveContainer">
+                <div class="w-1.5 h-6 bg-sky-400 rounded-full animate-pulse"></div>
+                <div class="w-1.5 h-10 bg-sky-500 rounded-full animate-pulse" style="animation-delay: 0.1s"></div>
+                <div class="w-1.5 h-4 bg-sky-400 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                <div class="w-1.5 h-12 bg-sky-600 rounded-full animate-pulse" style="animation-delay: 0.3s"></div>
+                <div class="w-1.5 h-8 bg-sky-500 rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+                <div class="w-1.5 h-5 bg-sky-400 rounded-full animate-pulse" style="animation-delay: 0.5s"></div>
+            </div>
+
+            <!-- AI Status Text -->
+            <div class="text-center">
+                <h4 class="font-bold text-sky-800 text-sm" id="voiceModalTitle">正在傾聽您的聲音...</h4>
+                <p class="text-[11px] text-slate-400 mt-1">例如：「我冰了牛奶在冷藏，大概放三天」</p>
+            </div>
+
+            <!-- Live Transcript Bubble -->
+            <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3 w-full min-h-[60px] max-h-[100px] overflow-y-auto text-xs text-sky-900 font-medium no-scrollbar" id="voiceTranscript">
+                等待您的指令...
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="flex gap-2 w-full">
+                <button onclick="cancelSpeechRecording()" class="flex-1 border border-slate-200 text-slate-500 py-2 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all">
+                    取消
+                </button>
+                <button onclick="stopSpeechAndProcess()" class="flex-1 bg-sky-500 text-white py-2 rounded-xl text-xs font-bold hover:bg-sky-600 shadow-md transition-all">
+                    我說完了
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI REPLY POPUP CARD -->
+    <div id="aiReplyCard" class="absolute bottom-24 inset-x-4 bg-white/95 border-2 border-emerald-400 rounded-3xl p-4 shadow-2xl z-50 flex items-start gap-3 transition-all duration-300 translate-y-12 opacity-0 pointer-events-none">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-lg shadow-md shrink-0">
+            <i class="fa-solid fa-sparkles animate-spin" style="animation-duration: 4s;"></i>
+        </div>
+        <div class="flex-1 space-y-1">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-emerald-800" id="aiReplyHeader">💡 冰箱冰冰確認：</span>
+                <button onclick="hideAiReply()" class="text-slate-400 hover:text-slate-600 text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p id="aiReplyText" class="text-xs text-slate-700 leading-relaxed font-semibold">收到！已經幫您把食物記錄好了喔！</p>
+        </div>
+    </div>
+
+    <!-- QR CODE SHARE MODAL -->
+    <div id="shareModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-6 shadow-2xl flex flex-col items-center space-y-4 border border-sky-100">
+            <div class="flex justify-between w-full items-center">
+                <h4 class="font-bold text-sky-800 text-sm">📲 家人共享冰箱</h4>
+                <button onclick="closeShareModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <p class="text-[11px] text-slate-500 text-center leading-relaxed">讓家人用手機掃描下方 QR Code，就能立即進到同一個智慧冰箱，共享食材清單與留言板！</p>
+            
+            <!-- QR code image container -->
+            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                <img id="qrImage" src="" class="w-48 h-48 rounded-xl shadow-inner" alt="Shared Fridge QR">
+            </div>
+
+            <button onclick="closeShareModal()" class="w-full bg-sky-500 text-white py-2 rounded-xl text-xs font-bold hover:bg-sky-600 shadow-md transition-all">
+                關閉
+            </button>
+        </div>
+    </div>
+
+    <!-- RECEIPT SCANNER DIALOG MODAL -->
+    <div id="receiptModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl flex flex-col space-y-4 border border-sky-100 max-h-[90vh] overflow-y-auto no-scrollbar">
+            
+            <div class="flex justify-between items-center pb-2 border-b border-sky-50">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm shadow">
+                        <i class="fa-solid fa-receipt"></i>
+                    </span>
+                    <h4 class="font-bold text-sky-900 text-base">智慧收據/發票掃描</h4>
+                </div>
+                <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Upload Area -->
+            <div id="receiptUploadArea" class="border-2 border-dashed border-sky-200 rounded-2xl p-6 text-center cursor-pointer hover:bg-sky-50/50 transition-all relative" onclick="triggerReceiptUpload()">
+                <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="handleReceiptFileSelect(event)">
+                <div class="space-y-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-sky-400 text-3xl"></i>
+                    <p class="text-xs font-bold text-sky-800">點擊此處拍照、或上傳發票收據圖片</p>
+                    <p class="text-[10px] text-slate-400">系統將運用 AI 自動解析食材名稱與保鮮天數</p>
+                </div>
+            </div>
+
+            <!-- Preview Image & Processing Panel -->
+            <div id="receiptPreviewContainer" class="hidden space-y-3">
+                <div class="relative rounded-2xl overflow-hidden border border-slate-200 max-h-48 flex items-center justify-center bg-slate-900">
+                    <img id="receiptPreviewImg" src="" class="max-w-full max-h-48 object-contain" alt="Receipt Preview">
+                    <button onclick="clearReceiptUpload()" class="absolute top-2 right-2 w-7 h-7 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+
+                <!-- Run Analysis Trigger -->
+                <button id="btnAnalyzeReceipt" onclick="analyzeReceiptImage()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>開始 AI 智慧解析</span>
+                </button>
+            </div>
+
+            <!-- Loading Spinner inside Modal -->
+            <div id="receiptScannerLoading" class="hidden flex-col items-center py-6 space-y-2 text-center">
+                <i class="fa-solid fa-spinner animate-spin text-3xl text-amber-500"></i>
+                <p class="text-xs font-bold text-sky-900 animate-pulse">冰冰助手正在逐行掃描發票明細...</p>
+                <p class="text-[10px] text-slate-400">正在估計各種食材適合放「冷藏」或「冷凍」，並估算保鮮期</p>
+            </div>
+
+            <!-- Identified Ingredients List Output -->
+            <div id="receiptResultsContainer" class="hidden space-y-3">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="font-extrabold text-sky-950">📋 AI 辨識出的食材明細 :</span>
+                    <button onclick="toggleSelectAllReceiptItems(this)" class="text-sky-600 hover:text-sky-800 font-extrabold">全部取消勾選</button>
+                </div>
+
+                <!-- Form wrapper to allow editing before saving -->
+                <div id="receiptResultsList" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar pr-1">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+
+                <!-- Confirm & Insert button -->
+                <div class="pt-2 border-t border-sky-50 flex gap-2">
+                    <button onclick="clearReceiptUpload()" class="flex-1 border border-slate-200 text-slate-500 font-bold py-2 rounded-xl text-xs hover:bg-slate-50 transition-all">
+                        重新上傳
+                    </button>
+                    <button onclick="submitReceiptItems()" class="flex-1 bg-sky-500 text-white font-bold py-2 rounded-xl text-xs hover:bg-sky-600 shadow-md transition-all flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>確認無誤，一鍵入庫！</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CONFIRMATION TOAST -->
+    <div id="toastMessage" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg z-50 flex items-center gap-1.5 transition-all duration-300 opacity-0 scale-95 pointer-events-none">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastText">成功儲存！</span>
+    </div>
+
+    <!-- FIREBASE AND JS SCRIPTS -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, addDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Variables
+        let db = null;
+        let auth = null;
+        let user = null;
+        let foods = [];
+        let memos = [];
+        let activeCompartment = 'cold'; // cold or freezer
+        let activeTab = 'fridge'; // fridge, memos, settings
+        
+        // Sound and Speech instances
+        const synth = window.speechSynthesis;
+        let recognition = null;
+        let wakeWordRecognition = null;
+        let isRecording = false;
+        let isWakeWordActive = false;
+        
+        // Sound effect generator
+        class SoundSynth {
+            constructor() { this.ctx = null; }
+            init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+            playWake() {
+                this.init();
+                let now = this.ctx.currentTime;
+                this.playTone(523.25, now, 0.08); // C5
+                this.playTone(659.25, now + 0.1, 0.08); // E5
+                this.playTone(783.99, now + 0.2, 0.12); // G5
+            }
+            playSuccess() {
+                this.init();
+                let now = this.ctx.currentTime;
+                this.playTone(523.25, now, 0.06);
+                this.playTone(659.25, now + 0.06, 0.06);
+                this.playTone(783.99, now + 0.12, 0.06);
+                this.playTone(1046.50, now + 0.18, 0.15); // C6
+            }
+            playWarning() {
+                this.init();
+                let now = this.ctx.currentTime;
+                this.playTone(880, now, 0.15); // A5
+                this.playTone(587.33, now + 0.2, 0.15); // D5
+                this.playTone(880, now + 0.4, 0.15);
+                this.playTone(587.33, now + 0.6, 0.15);
+            }
+            playTone(freq, start, duration) {
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.frequency.setValueAtTime(freq, start);
+                gain.gain.setValueAtTime(0.08, start);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(start);
+                osc.stop(start + duration);
+            }
+        }
+        const sfx = new SoundSynth();
+
+        // Load Settings
+        let appConfig = {
+            language: 'zh-TW',
+            voice: 'squirrel',
+            wakeWord: false,
+            geminiKey: ''
+        };
+
+        const localConfig = localStorage.getItem('bingbing_config');
+        if (localConfig) {
+            appConfig = { ...appConfig, ...JSON.parse(localConfig) };
+        }
+
+        // Initialize App
+        window.addEventListener('load', async () => {
+            // Apply loaded UI configs
+            document.getElementById('settingLanguage').value = appConfig.language;
+            document.getElementById('settingVoice').value = appConfig.voice;
+            document.getElementById('settingWakeWord').checked = appConfig.wakeWord;
+            document.getElementById('geminiApiKey').value = appConfig.geminiKey || '';
+
+            // Setup QR Code image link
+            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&color=0284c7&data=${encodeURIComponent(window.location.href)}`;
+
+            // Init Firebase Cloud Sync if details are present, otherwise fallback gracefully
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    
+                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
+
+                    // Authenticate anonymous user
+                    const initAuth = async () => {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    };
+                    
+                    await initAuth();
+                    onAuthStateChanged(auth, (userData) => {
+                        if (userData) {
+                            user = userData;
+                            document.getElementById('syncStatus').innerText = "☁️ 雲端同步中";
+                            document.getElementById('syncStatus').classList.remove('text-sky-500');
+                            document.getElementById('syncStatus').classList.add('text-emerald-500');
+                            
+                            // Load realtime streams
+                            setupFirestoreListeners(appId);
+                        }
+                    });
+                } else {
+                    throw new Error("No config present");
+                }
+            } catch (err) {
+                console.log("Using LocalStorage fallback instead.");
+                document.getElementById('syncStatus').innerText = "📱 本地儲存模式";
+                loadLocalData();
+            }
+
+            // Initialize Speech Recognition
+            initSpeechRecognition();
+
+            // Toggle wake-word background listening based on settings
+            if (appConfig.wakeWord) {
+                toggleWakeWordService(true);
+            }
+        });
+
+        // Setup real-time Firestore listeners
+        function setupFirestoreListeners(appId) {
+            // Foods stream
+            const foodCol = collection(db, 'artifacts', appId, 'public', 'data', 'foods');
+            onSnapshot(foodCol, (snapshot) => {
+                foods = [];
+                snapshot.forEach(doc => {
+                    foods.push({ id: doc.id, ...doc.data() });
+                });
+                renderApp();
+            }, (error) => console.error("Food listener error:", error));
+
+            // Memos stream
+            const memoCol = collection(db, 'artifacts', appId, 'public', 'data', 'memos');
+            onSnapshot(memoCol, (snapshot) => {
+                memos = [];
+                snapshot.forEach(doc => {
+                    memos.push({ id: doc.id, ...doc.data() });
+                });
+                renderMemos();
+            }, (error) => console.error("Memo listener error:", error));
+        }
+
+        // Local Storage Helpers
+        function loadLocalData() {
+            const localFoods = localStorage.getItem('bingbing_foods');
+            const localMemos = localStorage.getItem('bingbing_memos');
+            foods = localFoods ? JSON.parse(localFoods) : [];
+            memos = localMemos ? JSON.parse(localMemos) : [];
+            renderApp();
+            renderMemos();
+        }
+
+        async function saveFoodItem(item) {
+            if (db && user) {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'foods'), item);
+            } else {
+                item.id = 'local_' + Date.now();
+                foods.push(item);
+                localStorage.setItem('bingbing_foods', JSON.stringify(foods));
+                renderApp();
+            }
+            showToast(`已新增食材「${item.name}」`);
+        }
+
+        async function deleteFoodItem(id) {
+            if (db && user) {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'foods', id));
+            } else {
+                foods = foods.filter(f => f.id !== id);
+                localStorage.setItem('bingbing_foods', JSON.stringify(foods));
+                renderApp();
+            }
+            showToast("食材已消滅！✨");
+        }
+
+        async function saveMemoItem(memo) {
+            if (db && user) {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'memos'), memo);
+            } else {
+                memo.id = 'local_memo_' + Date.now();
+                memos.push(memo);
+                localStorage.setItem('bingbing_memos', JSON.stringify(memos));
+                renderMemos();
+            }
+            showToast("成功留言！📌");
+        }
+
+        async function deleteMemoItem(id) {
+            if (db && user) {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingbing-smart-fridge';
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'memos', id));
+            } else {
+                memos = memos.filter(m => m.id !== id);
+                localStorage.setItem('bingbing_memos', JSON.stringify(memos));
+                renderMemos();
+            }
+            showToast("留言已撤除！");
+        }
+
+        // Render food items inside the selected compartment
+        function renderApp() {
+            const grid = document.getElementById('foodGrid');
+            const emptyState = document.getElementById('emptyShelfState');
+            
+            // Count badges
+            const coldItems = foods.filter(f => f.location === 'cold');
+            const freezerItems = foods.filter(f => f.location === 'freezer');
+            document.getElementById('coldCount').innerText = coldItems.length;
+            document.getElementById('freezerCount').innerText = freezerItems.length;
+
+            const filteredFoods = activeCompartment === 'cold' ? coldItems : freezerItems;
+
+            if (filteredFoods.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                checkForAmbientWarnings();
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            grid.innerHTML = '';
+
+            filteredFoods.forEach(food => {
+                const now = new Date();
+                const buyDate = new Date(food.buyDate);
+                const expiryDate = new Date(food.expiryDate);
+                
+                // Calculate remaining days
+                const msPerDay = 24 * 60 * 60 * 1000;
+                const remainingDays = Math.ceil((expiryDate.getTime() - now.getTime()) / msPerDay);
+                
+                // Styling based on fresh index
+                let statusClass = "border-emerald-200 bg-emerald-50 text-emerald-800";
+                let badgeClass = "bg-emerald-500 text-white";
+                let iconClass = "text-emerald-500";
+                let daysText = `剩 ${remainingDays} 天`;
+
+                if (remainingDays <= 0) {
+                    statusClass = "border-rose-200 bg-rose-50 text-rose-800";
+                    badgeClass = "bg-rose-500 text-white animate-pulse";
+                    iconClass = "text-rose-500";
+                    daysText = "已過期";
+                } else if (remainingDays <= 3) {
+                    statusClass = "border-amber-200 bg-amber-50 text-amber-800";
+                    badgeClass = "bg-amber-500 text-slate-900";
+                    iconClass = "text-amber-500";
+                    daysText = `剩 ${remainingDays} 天`;
+                }
+
+                const emoji = food.emoji || getEmojiForFood(food.name);
+
+                const itemHtml = `
+                    <div class="border rounded-2xl p-3 flex flex-col justify-between shadow-sm relative overflow-hidden transition-all hover:scale-[1.02] ${statusClass}">
+                        <!-- Expiration Status Badge -->
+                        <span class="absolute top-2 right-2 text-[9px] px-1.5 py-0.5 rounded-full font-extrabold ${badgeClass}">
+                            ${daysText}
+                        </span>
+                        
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">${emoji}</span>
+                            <div class="overflow-hidden">
+                                <h4 class="font-extrabold text-xs truncate pr-10">${food.name}</h4>
+                                <p class="text-[9px] text-slate-500 font-medium">放了：${getFormatedDateString(buyDate)}</p>
+                            </div>
+                        </div>
+
+                        <!-- Action bar -->
+                        <div class="flex justify-between items-center mt-3 pt-2 border-t border-slate-100">
+                            <span class="text-[9px] text-slate-500">
+                                期限: ${getFormatedDateString(expiryDate)}
+                            </span>
+                            <button onclick="eatFoodItem('${food.id}')" class="text-[10px] text-sky-600 hover:text-sky-800 font-extrabold flex items-center gap-1">
+                                <i class="fa-solid fa-circle-check"></i> 吃完
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', itemHtml);
+            });
+
+            checkForAmbientWarnings();
+        }
+
+        // Render Message board memos
+        function renderMemos() {
+            const memoContainer = document.getElementById('memoContainer');
+            const emptyMemoState = document.getElementById('emptyMemoState');
+
+            if (memos.length === 0) {
+                memoContainer.classList.add('hidden');
+                emptyMemoState.classList.remove('hidden');
+                return;
+            }
+
+            memoContainer.classList.remove('hidden');
+            emptyMemoState.classList.add('hidden');
+            memoContainer.innerHTML = '';
+
+            // Color palette for cute post-it note vibe
+            const postItStyles = [
+                'bg-amber-50 border-amber-200 text-amber-900',
+                'bg-pink-50 border-pink-200 text-pink-900',
+                'bg-indigo-50 border-indigo-200 text-indigo-900',
+                'bg-emerald-50 border-emerald-200 text-emerald-900'
+            ];
+
+            memos.forEach((memo, index) => {
+                const style = postItStyles[index % postItStyles.length];
+                const formattedDate = new Date(memo.createdAt).toLocaleDateString('zh-TW', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                
+                const memoHtml = `
+                    <div class="border rounded-2xl p-4 shadow-sm flex flex-col justify-between relative transition-all ${style}">
+                        <button onclick="removeMemo('${memo.id}')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600 text-xs">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                        <div>
+                            <div class="flex items-center gap-1.5 mb-2">
+                                <span class="text-sm">📌</span>
+                                <span class="text-[10px] font-extrabold uppercase bg-white/60 px-1.5 py-0.5 rounded-md">${memo.type === 'memo' ? '家人備忘' : '重要提醒'}</span>
+                            </div>
+                            <p class="text-xs font-bold leading-relaxed whitespace-pre-wrap">${memo.content}</p>
+                        </div>
+                        <div class="flex items-center justify-between border-t border-black/5 mt-3 pt-2 text-[9px] opacity-75">
+                            <span>來自家庭成員</span>
+                            <span>${formattedDate}</span>
+                        </div>
+                    </div>
+                `;
+                memoContainer.insertAdjacentHTML('beforeend', memoHtml);
+            });
+        }
+
+        // Scan whole list to trigger warning glow if item is expired
+        function checkForAmbientWarnings() {
+            const hasExpired = foods.some(f => {
+                const rem = Math.ceil((new Date(f.expiryDate).getTime() - new Date().getTime()) / (24 * 60 * 60 * 1000));
+                return rem <= 0;
+            });
+
+            const warningBar = document.getElementById('ambientWarningBar');
+            const glowBorder = document.getElementById('glowBorder');
+
+            if (hasExpired) {
+                warningBar.classList.remove('hidden');
+                glowBorder.className = "absolute top-0 left-0 w-full h-1.5 bg-rose-500 shadow-neon-red z-50 transition-all duration-500";
+                updateChibiFace('scared');
+            } else {
+                warningBar.classList.add('hidden');
+                glowBorder.className = "absolute top-0 left-0 w-full h-1.5 bg-sky-400 shadow-neon-blue z-50 transition-all duration-500";
+                updateChibiFace('smile');
+            }
+        }
+
+        // Expiration Warning Voice Broadcast
+        window.speakExpirationWarning = function() {
+            // Find expired or expiring foods
+            const expired = foods.filter(f => {
+                const rem = Math.ceil((new Date(f.expiryDate).getTime() - new Date().getTime()) / (24 * 60 * 60 * 1000));
+                return rem <= 0;
+            });
+            const expiring = foods.filter(f => {
+                const rem = Math.ceil((new Date(f.expiryDate).getTime() - new Date().getTime()) / (24 * 60 * 60 * 1000));
+                return rem > 0 && rem <= 3;
+            });
+
+            let speechText = "";
+            
+            if (expired.length > 0) {
+                sfx.playWarning();
+                speechText += `提醒！冰箱內有過期食物：${expired.map(f => f.name).join('、')}，已經過期了，請不要食用。`;
+            }
+            if (expiring.length > 0) {
+                speechText += `還有，${expiring.map(f => f.name).join('、')}快過期囉，請記得盡快吃完。`;
+            }
+
+            if (memos.length > 0) {
+                speechText += ` 家人留言板有 ${memos.length} 條新留言。`;
+            }
+
+            if (speechText === "") {
+                speakText("目前冰箱裡的食材都很健康安全喔！");
+            } else {
+                speakText(speechText);
+            }
+        };
+
+        // SPEECH SYNTHESIS ENGINE with customized voices
+        function speakText(text) {
+            if (!synth) return;
+            
+            // Cancel current speaking
+            synth.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = appConfig.language || 'zh-TW';
+
+            // Set voice roles characteristics
+            switch (appConfig.voice) {
+                case 'squirrel': // Chibi Squirrel
+                    utterance.pitch = 1.8;
+                    utterance.rate = 1.35;
+                    break;
+                case 'robot': // Robotic flat
+                    utterance.pitch = 0.5;
+                    utterance.rate = 0.85;
+                    break;
+                case 'mom': // Standard sweet
+                    utterance.pitch = 1.15;
+                    utterance.rate = 1.0;
+                    break;
+                case 'grandpa': // Slow grandpa
+                    utterance.pitch = 0.75;
+                    utterance.rate = 0.75;
+                    break;
+                default:
+                    utterance.pitch = 1.0;
+                    utterance.rate = 1.0;
+            }
+
+            utterance.onstart = () => updateChibiMouth(true);
+            utterance.onend = () => updateChibiMouth(false);
+            
+            synth.speak(utterance);
+        }
+
+        // Chibi Face Customizer
+        function updateChibiFace(state) {
+            const eyes = document.getElementById('chibiEyes');
+            const mouth = document.getElementById('chibiMouth');
+            const indicator = document.getElementById('ledIndicator');
+            const statusText = document.getElementById('mascotStatusText');
+
+            // Default
+            eyes.innerHTML = `
+                <div class="w-2.5 h-2.5 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
+                <div class="w-2.5 h-2.5 bg-sky-800 rounded-full animate-blink transition-all duration-300"></div>
+            `;
+            mouth.className = "w-3.5 h-1.5 border-b-2 border-sky-800 rounded-b-full mt-1 transition-all duration-300";
+            indicator.className = "absolute top-1 right-1.5 w-2 h-2 rounded-full bg-sky-400 animate-pulse";
+            statusText.innerText = "運作中... ❄️";
+
+            if (state === 'listening') {
+                eyes.innerHTML = `
+                    <div class="w-3 h-3 bg-sky-600 rounded-full animate-bounce"></div>
+                    <div class="w-3 h-3 bg-sky-600 rounded-full animate-bounce" style="animation-delay: 0.15s"></div>
+                `;
+                mouth.className = "w-3.5 h-2 bg-sky-600 rounded-full mt-1";
+                indicator.className = "absolute top-1 right-1.5 w-2 h-2 rounded-full bg-yellow-400 animate-ping";
+                statusText.innerText = "大口傾聽中... 🎙️";
+            } else if (state === 'thinking') {
+                eyes.innerHTML = `
+                    <i class="fa-solid fa-spinner animate-spin text-xs text-sky-500"></i>
+                    <i class="fa-solid fa-spinner animate-spin text-xs text-sky-500"></i>
+                `;
+                mouth.className = "w-3.5 h-0.5 bg-sky-800 mt-1.5";
+                indicator.className = "absolute top-1 right-1.5 w-2 h-2 rounded-full bg-sky-500 animate-spin";
+                statusText.innerText = "計算食材保鮮天數... 🧠";
+            } else if (state === 'happy') {
+                eyes.innerHTML = `
+                    <span class="text-[10px] leading-none text-rose-500 font-bold">♥</span>
+                    <span class="text-[10px] leading-none text-rose-500 font-bold">♥</span>
+                `;
+                mouth.className = "w-4 h-2.5 border-b-2 border-rose-500 rounded-b-full mt-0.5";
+                indicator.className = "absolute top-1 right-1.5 w-2 h-2 rounded-full bg-emerald-400";
+                statusText.innerText = "太棒啦！🎉";
+            } else if (state === 'scared') {
+                eyes.innerHTML = `
+                    <span class="text-xs font-black text-rose-500 leading-none">></span>
+                    <span class="text-xs font-black text-rose-500 leading-none">&lt;</span>
+                `;
+                mouth.className = "w-3.5 h-1.5 border-t-2 border-rose-500 rounded-t-full mt-2";
+                indicator.className = "absolute top-1 right-1.5 w-2 h-2 rounded-full bg-rose-500 animate-ping";
+                statusText.innerText = "警告！食材告急！⚠️";
+            }
+        }
+
+        function updateChibiMouth(isSpeaking) {
+            const mouth = document.getElementById('chibiMouth');
+            if (isSpeaking) {
+                mouth.classList.add('animate-breath');
+            } else {
+                mouth.classList.remove('animate-breath');
+            }
+        }
+
+        window.triggerMascotGreet = function() {
+            sfx.playWake();
+            speakText("我是你專屬的冰箱冰冰助手，說「冰箱冰箱」或是點擊麥克風告訴我你買了什麼，我會幫你記下來喔！");
+        };
+
+        // SPEECH RECOGNITION (Input recording)
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                console.log("Speech recognition not supported in this browser.");
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = appConfig.language || 'zh-TW';
+
+            recognition.onstart = () => {
+                isRecording = true;
+                document.getElementById('voiceModal').classList.remove('hidden');
+                document.getElementById('voiceTranscript').innerText = "請說話...";
+                document.getElementById('micRing').classList.remove('hidden');
+                document.getElementById('micIcon').className = "fa-solid fa-volume-high animate-pulse";
+                updateChibiFace('listening');
+            };
+
+            recognition.onresult = (event) => {
+                const result = event.results[event.results.length - 1];
+                const transcript = result[0].transcript;
+                document.getElementById('voiceTranscript').innerText = transcript;
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech Recognition Error", event);
+                stopSpeechAndProcess();
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                document.getElementById('micRing').classList.add('hidden');
+                document.getElementById('micIcon').className = "fa-solid fa-microphone";
+                document.getElementById('voiceModal').classList.add('hidden');
+                updateChibiFace('smile');
+            };
+        }
+
+        // BACKGROUND WAKE WORD SERVICE ("冰箱冰箱")
+        window.toggleWakeWordService = function(forceVal = null) {
+            const toggleVal = forceVal !== null ? forceVal : document.getElementById('settingWakeWord').checked;
+            appConfig.wakeWord = toggleVal;
+            saveSettings();
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return;
+
+            if (toggleVal) {
+                isWakeWordActive = true;
+                if (!wakeWordRecognition) {
+                    wakeWordRecognition = new SpeechRecognition();
+                    wakeWordRecognition.continuous = true;
+                    wakeWordRecognition.interimResults = false;
+                    wakeWordRecognition.lang = 'zh-TW';
+
+                    wakeWordRecognition.onresult = (event) => {
+                        const transcript = event.results[event.results.length - 1][0].transcript;
+                        console.log("Background heard:", transcript);
+                        if (transcript.includes("冰箱") || transcript.includes("冰冰")) {
+                            // Wake up sound + Trigger voice input automatically!
+                            sfx.playWake();
+                            toggleSpeechRecording();
+                        }
+                    };
+
+                    wakeWordRecognition.onend = () => {
+                        if (isWakeWordActive) wakeWordRecognition.start();
+                    };
+                }
+                try { wakeWordRecognition.start(); } catch (e) {}
+                showToast("🎙️ 語音喚醒「冰箱冰箱」已啟動");
+            } else {
+                isWakeWordActive = false;
+                if (wakeWordRecognition) {
+                    try { wakeWordRecognition.stop(); } catch (e) {}
+                }
+                showToast("🔇 語音喚醒功能已關閉");
+            }
+        };
+
+        window.toggleSpeechRecording = function() {
+            if (!recognition) {
+                showToast("抱歉，您的瀏覽器不支援語音辨識。請使用手動鍵盤新增！");
+                switchTab('settings');
+                return;
+            }
+            if (isRecording) {
+                stopSpeechAndProcess();
+            } else {
+                // Pause background wakeword listening temporarily
+                if (isWakeWordActive && wakeWordRecognition) {
+                    try { wakeWordRecognition.stop(); } catch (e) {}
+                }
+                recognition.start();
+            }
+        };
+
+        window.cancelSpeechRecording = function() {
+            if (recognition) {
+                recognition.abort();
+            }
+            document.getElementById('voiceModal').classList.add('hidden');
+            // Restart wakeword listening
+            if (appConfig.wakeWord) toggleWakeWordService(true);
+        };
+
+        window.stopSpeechAndProcess = function() {
+            if (recognition) {
+                recognition.stop();
+            }
+            document.getElementById('voiceModal').classList.add('hidden');
+
+            const text = document.getElementById('voiceTranscript').innerText;
+            if (text && text !== "請說話..." && text !== "等待您的指令...") {
+                processVoiceCommand(text);
+            }
+
+            // Restart wakeword listening
+            if (appConfig.wakeWord) toggleWakeWordService(true);
+        };
+
+        // CORE AI NLU: Parses spoken string using Gemini or Local Regex fallbacks
+        async function processVoiceCommand(userInput) {
+            updateChibiFace('thinking');
+            
+            // Build Gemini payload if Key exists
+            if (appConfig.geminiKey) {
+                try {
+                    const apiKey = appConfig.geminiKey;
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: userInput }] }],
+                            systemInstruction: {
+                                parts: [{ text: `
+你是一個智慧冰箱AI助理「冰冰」。請分析使用者說的話（中文），並輸出符合以下格式的單一 JSON 物件。
+
+可以判斷為三種情境 (type):
+1. "food": 想要冰存食物、記錄食材。例如「冰了草莓在冷藏，可以放四天」
+2. "memo": 留言給家人或小備忘。例如「提醒大家桌上有點心」或「留言牛奶快過期了」
+3. "chat": 純聊天問候。
+
+回傳 JSON 格式規格：
+{
+  "type": "food" | "memo" | "chat",
+  "name": "食材名稱或留言主旨 (例如：草莓，若為 chat 則空)",
+  "location": "cold" (冷藏) | "freezer" (冷凍) (若為 memo/chat 則空),
+  "days": 食材保鮮天數 (數字，請依常規與使用者口述估計。草莓3天、鮮奶5天、豬肉冷藏3天冷凍30天等。若為 memo/chat 則空),
+  "content": "完整留言詳細內容 (memo 時必填；food 時可選填)",
+  "reply": "用活潑、親切可愛的冰箱口氣回覆使用者的話，不超過40字。"
+}
+絕對不要回傳額外的說明文字、頭尾不要 Markdown 標籤，只能回傳乾淨的 JSON。
+` }]
+                            },
+                            generationConfig: {
+                                responseMimeType: "application/json"
+                            }
+                        })
+                    });
+
+                    const data = await response.json();
+                    const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    const parsed = JSON.parse(textResult);
+
+                    executeParsedAction(parsed);
+                    return;
+                } catch (err) {
+                    console.error("Gemini AI API failure, falling back to Local Rule Engine", err);
+                }
+            }
+
+            // --- LOCAL REGEX FALLBACK ENGINE ---
+            let parsed = {
+                type: 'chat',
+                name: '',
+                location: 'cold',
+                days: 3,
+                content: '',
+                reply: '收到！'
+            };
+
+            const lowerInput = userInput.toLowerCase();
+
+            // Check if memo / leave message
+            if (lowerInput.includes("留言") || lowerInput.includes("提醒大家") || lowerInput.includes("阿嬤") || lowerInput.includes("媽媽說")) {
+                parsed.type = 'memo';
+                parsed.content = userInput;
+                parsed.reply = "好喔！我已經把這張紙條貼在冰箱留言板囉！✍️";
+            } else {
+                // Assume food recording
+                parsed.type = 'food';
+                
+                // Identify Location
+                if (lowerInput.includes("冷凍") || lowerInput.includes("冰庫") || lowerInput.includes("冷凍庫")) {
+                    parsed.location = 'freezer';
+                } else {
+                    parsed.location = 'cold';
+                }
+
+                // Parse Food Name
+                let extractedName = userInput.replace(/我冰了|放進|冰箱|冷藏|冷凍|冷凍庫|大概可以放|幫我記|記錄|吃完/g, '').trim();
+                extractedName = extractedName.replace(/\d+天/g, '').trim();
+                parsed.name = extractedName || "神祕食材";
+
+                // Estimate Days
+                let foundDays = 3;
+                const dayMatch = lowerInput.match(/(\d+)天|(\d+)日/);
+                if (dayMatch) {
+                    foundDays = parseInt(dayMatch[1] || dayMatch[2]);
+                } else {
+                    // Smart guesses
+                    if (lowerInput.includes("肉") || lowerInput.includes("魚") || lowerInput.includes("蝦")) {
+                        foundDays = parsed.location === 'freezer' ? 30 : 3;
+                    } else if (lowerInput.includes("鮮奶") || lowerInput.includes("牛奶") || lowerInput.includes("蛋")) {
+                        foundDays = 7;
+                    } else if (lowerInput.includes("菜") || lowerInput.includes("草莓")) {
+                        foundDays = 3;
+                    } else if (lowerInput.includes("水餃") || lowerInput.includes("冰棒")) {
+                        foundDays = 60;
+                        parsed.location = 'freezer';
+                    }
+                }
+                parsed.days = foundDays;
+                parsed.reply = `好的！我已經把「${parsed.name}」放進${parsed.location === 'cold' ? '冷藏' : '冷凍'}，會幫你守護 ${parsed.days} 天喔！`;
+            }
+
+            executeParsedAction(parsed);
+        }
+
+        // Translate the parsed JSON action to the DB states
+        function executeParsedAction(parsed) {
+            if (parsed.type === 'food' && parsed.name) {
+                const now = new Date();
+                const expiryDate = new Date();
+                expiryDate.setDate(now.getDate() + parseInt(parsed.days));
+
+                const newFood = {
+                    name: parsed.name,
+                    location: parsed.location || 'cold',
+                    buyDate: now.toISOString(),
+                    expiryDate: expiryDate.toISOString(),
+                    emoji: getEmojiForFood(parsed.name)
+                };
+
+                saveFoodItem(newFood);
+                showAiReply("🥦 冰冰幫你記好了！", parsed.reply || "沒問題，幫你守護食物新鮮！");
+                updateChibiFace('happy');
+                sfx.playSuccess();
+                switchTab('fridge');
+                setCompartment(parsed.location);
+            } 
+            else if (parsed.type === 'memo' && parsed.content) {
+                const newMemo = {
+                    type: 'memo',
+                    content: parsed.content,
+                    createdAt: new Date().toISOString()
+                };
+                saveMemoItem(newMemo);
+                showAiReply("📌 留言板新便條：", parsed.reply || "已經幫你寫在留言板上了喔！");
+                updateChibiFace('happy');
+                sfx.playSuccess();
+                switchTab('memos');
+            } 
+            else {
+                // general chat
+                showAiReply("🤖 冰冰說：", parsed.reply || "主人你好！今天有什麼我可以幫你的嗎？你可以說「冰了一盒草莓到冷藏」喔！");
+                updateChibiFace('smile');
+            }
+        }
+
+        // Show cute dynamic AI card confirmation
+        function showAiReply(title, body) {
+            document.getElementById('aiReplyHeader').innerText = title;
+            document.getElementById('aiReplyText').innerText = body;
+            
+            const card = document.getElementById('aiReplyCard');
+            card.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
+
+            // Automatically read the response text out loud in selected voice!
+            speakText(body);
+
+            // Hide card after 7 seconds
+            setTimeout(() => {
+                hideAiReply();
+            }, 8000);
+        }
+
+        window.hideAiReply = function() {
+            const card = document.getElementById('aiReplyCard');
+            card.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
+        };
+
+        // ---智慧收據發票分析功能 (Receipt Scanning)---
+        let currentReceiptBase64 = null;
+        let currentReceiptMime = null;
+        let parsedReceiptItems = [];
+
+        window.openReceiptModal = function() {
+            document.getElementById('receiptModal').classList.remove('hidden');
+            clearReceiptUpload();
+        };
+
+        window.closeReceiptModal = function() {
+            document.getElementById('receiptModal').classList.add('hidden');
+        };
+
+        window.triggerReceiptUpload = function() {
+            document.getElementById('receiptFileInput').click();
+        };
+
+        window.handleReceiptFileSelect = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            currentReceiptMime = file.type;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentReceiptBase64 = e.target.result.split(',')[1]; // 獲得純 Base64 字串
+                
+                // Show preview
+                document.getElementById('receiptPreviewImg').src = e.target.result;
+                document.getElementById('receiptUploadArea').classList.add('hidden');
+                document.getElementById('receiptPreviewContainer').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearReceiptUpload = function() {
+            currentReceiptBase64 = null;
+            currentReceiptMime = null;
+            parsedReceiptItems = [];
+            document.getElementById('receiptFileInput').value = '';
+            document.getElementById('receiptPreviewImg').src = '';
+            
+            document.getElementById('receiptUploadArea').classList.remove('hidden');
+            document.getElementById('receiptPreviewContainer').classList.add('hidden');
+            document.getElementById('receiptScannerLoading').classList.add('hidden');
+            document.getElementById('receiptResultsContainer').classList.add('hidden');
+        };
+
+        window.analyzeReceiptImage = async function() {
+            if (!currentReceiptBase64) return;
+
+            // UI feedback
+            document.getElementById('receiptPreviewContainer').classList.add('hidden');
+            document.getElementById('receiptScannerLoading').classList.remove('hidden');
+            updateChibiFace('thinking');
+            sfx.playWake();
+
+            const apiKey = appConfig.geminiKey || ""; // Empty string triggers canvas automatic injection!
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            // Define custom instructions for receipt parsing & structured schema extraction
+            const prompt = `
+            辨識這張收據或發票中的所有食材、飲料或食物名稱。
+            對於提取出來的每一項食品，請為它預估：
+            1. 它最適合存放的位置：'cold' (冷藏室) 或 'freezer' (冷凍庫)。
+            2. 適當的建議保鮮保存天數 (days，為整數)。例如：鮮乳5天、高麗菜4天、豬肉冷藏3天冷凍30天。
+            請依據 JSON 陣列結構輸出，不要回傳任何額外說明文字，不要包裹 Markdown \`\`\` 標籤。
+            `;
+
+            const payload = {
+                contents: [{
+                    parts: [
+                        { text: prompt },
+                        {
+                            inlineData: {
+                                mimeType: currentReceiptMime || "image/jpeg",
+                                data: currentReceiptBase64
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                name: { type: "STRING", description: "提取的食材/商品乾淨名稱 (例如：鮮奶)" },
+                                location: { type: "STRING", description: "冷藏為 'cold'，冷凍為 'freezer'" },
+                                days: { type: "INTEGER", description: "預估保鮮期天數" }
+                            },
+                            required: ["name", "location", "days"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                // Exponential backoff mechanism for APIs
+                let attempt = 0;
+                let response = null;
+                while (attempt < 3) {
+                    try {
+                        response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (response.ok) break;
+                    } catch (e) {}
+                    attempt++;
+                    await new Promise(resolve => setTimeout(resolve, attempt * 1500));
+                }
+
+                if (!response || !response.ok) {
+                    throw new Error("AI 解析失败");
+                }
+
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                parsedReceiptItems = JSON.parse(jsonText);
+
+                if (!Array.isArray(parsedReceiptItems) || parsedReceiptItems.length === 0) {
+                    throw new Error("未能找到任何食材明細");
+                }
+
+                renderReceiptResults();
+            } catch (err) {
+                console.error("OCR Failed:", err);
+                showToast("⚠️ 解析失敗或未讀取到食材！");
+                clearReceiptUpload();
+            }
+        };
+
+        function renderReceiptResults() {
+            document.getElementById('receiptScannerLoading').classList.add('hidden');
+            const container = document.getElementById('receiptResultsContainer');
+            const list = document.getElementById('receiptResultsList');
+            container.classList.remove('hidden');
+            list.innerHTML = '';
+
+            parsedReceiptItems.forEach((item, index) => {
+                const itemHtml = `
+                    <div class="flex items-center gap-2.5 bg-sky-50/50 border border-sky-100 p-2.5 rounded-xl text-xs relative" id="receiptItem-${index}">
+                        <!-- Selection box -->
+                        <input type="checkbox" checked class="w-4 h-4 rounded border-sky-300 text-sky-600 focus:ring-sky-500 shrink-0 receipt-item-checkbox" data-index="${index}">
+                        
+                        <!-- Name & edit fields -->
+                        <div class="flex-1 grid grid-cols-12 gap-1">
+                            <input type="text" value="${item.name}" class="col-span-5 bg-white border border-slate-200 rounded px-1.5 py-1 font-bold text-slate-800 receipt-item-name" placeholder="名稱">
+                            
+                            <select class="col-span-4 bg-white border border-slate-200 rounded px-1 text-[10px] text-slate-700 receipt-item-loc">
+                                <option value="cold" ${item.location === 'cold' ? 'selected' : ''}>💧 冷藏</option>
+                                <option value="freezer" ${item.location === 'freezer' ? 'selected' : ''}>❄️ 冷凍</option>
+                            </select>
+
+                            <div class="col-span-3 flex items-center bg-white border border-slate-200 rounded px-1">
+                                <input type="number" value="${item.days}" min="1" class="w-8 border-none text-center font-bold text-slate-700 receipt-item-days">
+                                <span class="text-[9px] text-slate-400 shrink-0">天</span>
+                            </div>
+                        </div>
+
+                        <!-- Mini delete icon -->
+                        <button onclick="removeReceiptResultItem(${index})" class="text-rose-400 hover:text-rose-600 transition-colors">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                list.insertAdjacentHTML('beforeend', itemHtml);
+            });
+
+            updateChibiFace('happy');
+            sfx.playSuccess();
+            speakText(`發票明細掃描成功！為您找到 ${parsedReceiptItems.length} 個食材，您可以確認位置與天數後匯入喔！`);
+        }
+
+        window.removeReceiptResultItem = function(index) {
+            const itemElement = document.getElementById(`receiptItem-${index}`);
+            if (itemElement) {
+                itemElement.remove();
+            }
+        };
+
+        window.toggleSelectAllReceiptItems = function(btn) {
+            const checkboxes = document.querySelectorAll('.receipt-item-checkbox');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            
+            checkboxes.forEach(cb => {
+                cb.checked = !allChecked;
+            });
+            btn.innerText = allChecked ? "全部勾選" : "全部取消勾選";
+        };
+
+        window.submitReceiptItems = async function() {
+            const listItems = document.getElementById('receiptResultsList').children;
+            if (listItems.length === 0) {
+                showToast("⚠️ 清單中沒有食材可入庫");
+                return;
+            }
+
+            let insertCount = 0;
+            const now = new Date();
+
+            for (let i = 0; i < listItems.length; i++) {
+                const itemEl = listItems[i];
+                const checkbox = itemEl.querySelector('.receipt-item-checkbox');
+                
+                // Only process checked items
+                if (checkbox && checkbox.checked) {
+                    const name = itemEl.querySelector('.receipt-item-name').value.trim();
+                    const location = itemEl.querySelector('.receipt-item-loc').value;
+                    const days = parseInt(itemEl.querySelector('.receipt-item-days').value) || 3;
+
+                    if (name) {
+                        const expiryDate = new Date();
+                        expiryDate.setDate(now.getDate() + days);
+
+                        const newFood = {
+                            name: name,
+                            location: location,
+                            buyDate: now.toISOString(),
+                            expiryDate: expiryDate.toISOString(),
+                            emoji: getEmojiForFood(name)
+                        };
+
+                        await saveFoodItem(newFood);
+                        insertCount++;
+                    }
+                }
+            }
+
+            if (insertCount > 0) {
+                showToast(`🎉 成功添加 ${insertCount} 個食材到冰箱！`);
+                sfx.playSuccess();
+                closeReceiptModal();
+                updateChibiFace('happy');
+                speakText(`好耶！成功幫您添購了 ${insertCount} 個食材入庫，我會努力守護它們的新鮮喔！`);
+                switchTab('fridge');
+            } else {
+                showToast("⚠️ 未勾選任何食材");
+            }
+        };
+
+
+        // Direct input Form Submissions
+        window.submitManualItem = function() {
+            const name = document.getElementById('manualName').value.trim();
+            const location = document.getElementById('manualLocation').value;
+            const days = parseInt(document.getElementById('manualDays').value);
+            const type = document.getElementById('manualType').value;
+
+            if (!name) {
+                showToast("⚠️ 請輸入內容！");
+                return;
+            }
+
+            if (type === 'food') {
+                const now = new Date();
+                const expiryDate = new Date();
+                expiryDate.setDate(now.getDate() + days);
+
+                const newFood = {
+                    name: name,
+                    location: location,
+                    buyDate: now.toISOString(),
+                    expiryDate: expiryDate.toISOString(),
+                    emoji: getEmojiForFood(name)
+                };
+                saveFoodItem(newFood);
+                switchTab('fridge');
+                setCompartment(location);
+            } else {
+                const newMemo = {
+                    type: 'memo',
+                    content: name,
+                    createdAt: new Date().toISOString()
+                };
+                saveMemoItem(newMemo);
+                switchTab('memos');
+            }
+
+            // Reset manual inputs
+            document.getElementById('manualName').value = '';
+            sfx.playSuccess();
+        };
+
+        // User clicked eaten
+        window.eatFoodItem = function(id) {
+            deleteFoodItem(id);
+        };
+
+        // Delete memo
+        window.removeMemo = function(id) {
+            deleteMemoItem(id);
+        };
+
+        // Tab Navigation switching
+        window.switchTab = function(tabName) {
+            activeTab = tabName;
+            document.getElementById('page-fridge').classList.add('hidden');
+            document.getElementById('page-memos').classList.add('hidden');
+            document.getElementById('page-settings').classList.add('hidden');
+
+            document.getElementById('btn-tab-fridge').className = "flex flex-col items-center gap-1 text-slate-400 hover:text-sky-500 font-medium";
+            document.getElementById('btn-tab-memos').className = "flex flex-col items-center gap-1 text-slate-400 hover:text-sky-500 font-medium";
+
+            if (tabName === 'fridge') {
+                document.getElementById('page-fridge').classList.remove('hidden');
+                document.getElementById('btn-tab-fridge').className = "flex flex-col items-center gap-1 text-sky-500 font-bold";
+            } else if (tabName === 'memos') {
+                document.getElementById('page-memos').classList.remove('hidden');
+                document.getElementById('btn-tab-memos').className = "flex flex-col items-center gap-1 text-sky-500 font-bold";
+            } else if (tabName === 'settings') {
+                document.getElementById('page-settings').classList.remove('hidden');
+            }
+        };
+
+        // Switch Cold / Freezer
+        window.setCompartment = function(compartment) {
+            activeCompartment = compartment;
+            const tabCold = document.getElementById('tab-cold');
+            const tabFreezer = document.getElementById('tab-freezer');
+            const shelfTitle = document.getElementById('shelfTitle');
+
+            if (compartment === 'cold') {
+                tabCold.className = "py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all bg-white text-sky-800 shadow-sm";
+                tabFreezer.className = "py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all text-sky-600 hover:text-sky-800";
+                shelfTitle.innerText = "💧 冷藏室食物列表";
+            } else {
+                tabFreezer.className = "py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all bg-white text-sky-800 shadow-sm";
+                tabCold.className = "py-2.5 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all text-sky-600 hover:text-sky-800";
+                shelfTitle.innerText = "❄️ 冷凍庫食物列表";
+            }
+            renderApp();
+        };
+
+        // Utility: Smart emoji assigner based on text keywords
+        function getEmojiForFood(name) {
+            const low = name.toLowerCase();
+            if (low.includes("牛") || low.includes("豬") || low.includes("肉") || low.includes("排")) return "🥩";
+            if (low.includes("魚") || low.includes("蝦") || low.includes("海鮮")) return "🐟";
+            if (low.includes("奶") || low.includes("乳") || low.includes("優格")) return "🥛";
+            if (low.includes("蛋")) return "🥚";
+            if (low.includes("草莓") || low.includes("莓")) return "🍓";
+            if (low.includes("蘋果")) return "🍎";
+            if (low.includes("菜") || low.includes("高麗菜") || low.includes("菠菜")) return "🥦";
+            if (low.includes("西瓜")) return "🍉";
+            if (low.includes("冰") || low.includes("雪糕")) return "🍦";
+            if (low.includes("麵") || low.includes("飯")) return "🍜";
+            if (low.includes("湯") || low.includes("鍋")) return "🍲";
+            return "🥫"; // default can/food
+        }
+
+        function getFormatedDateString(dateObj) {
+            return dateObj.toLocaleDateString('zh-TW', { month: 'short', day: 'numeric' });
+        }
+
+        // Config Save helpers
+        window.saveSettings = function() {
+            appConfig.language = document.getElementById('settingLanguage').value;
+            appConfig.voice = document.getElementById('settingVoice').value;
+            appConfig.wakeWord = document.getElementById('settingWakeWord').checked;
+            
+            localStorage.setItem('bingbing_config', JSON.stringify(appConfig));
+
+            // update language in recognition engine on the fly if running
+            if (recognition) recognition.lang = appConfig.language;
+        };
+
+        window.saveApiKey = function() {
+            appConfig.geminiKey = document.getElementById('geminiApiKey').value.trim();
+            localStorage.setItem('bingbing_config', JSON.stringify(appConfig));
+            showToast("Gemini 密鑰已安全保存在本地🔑");
+        };
+
+        // Custom cute toast notification
+        function showToast(text) {
+            const toast = document.getElementById('toastMessage');
+            document.getElementById('toastText').innerText = text;
+            
+            toast.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+            }, 2500);
+        }
+
+        // Shared Modal controls
+        window.openShareModal = function() {
+            document.getElementById('shareModal').classList.remove('hidden');
+        };
+
+        window.closeShareModal = function() {
+            document.getElementById('shareModal').classList.add('hidden');
+        };
+
+        // Expose settings view via header icons
+        const originalSwitchTab = window.switchTab;
+        window.switchTab = function(tabName) {
+            originalSwitchTab(tabName);
+            // Sync setting icon status
+            const settingsBtn = document.getElementById('btn-tab-settings');
+            if (settingsBtn) {
+                if (tabName === 'settings') {
+                    settingsBtn.className = "flex flex-col items-center gap-1 text-sky-500 font-bold";
+                } else {
+                    settingsBtn.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-sky-500 font-medium";
+                }
+            }
+        };
+
+        // Inject Settings tab button to bottom bar if we want it accessible
+        const bottomBar = document.querySelector('.absolute.bottom-0.left-0');
+        const settingsTabHtml = `
+            <button onclick="switchTab('settings')" id="btn-tab-settings" class="flex flex-col items-center gap-1 text-slate-400 hover:text-sky-500 font-medium">
+                <div class="w-9 h-9 rounded-full bg-slate-50 flex items-center justify-center text-base">
+                    <i class="fa-solid fa-gear"></i>
+                </div>
+                <span class="text-[10px]">系統設定</span>
+            </button>
+        `;
+        bottomBar.appendChild(document.createRange().createContextualFragment(settingsTabHtml));
+
+    </script>
+</body>
+</html>
